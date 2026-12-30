@@ -346,7 +346,7 @@ else{const u=g.st.find(x=>x.t===k);
   else if(t===dj()&&g.seen===g.song)m='No podéis robar: habéis visto el título al escanear.';
   else if(t.f<1)m='No podéis robar: no os quedan fichas.';
   else if(g.pick===k){now=true;m=`Tocad en la línea de ${n} el hueco correcto.`;b=btn('pick:'+k,'Cancelar','line')}
-  else if((g.pass||[]).includes(k)){m='No robáis en este turno.';b=btn('pass:'+k,'Cambiar de idea','line')}
+  else if((g.pass||[]).includes(k)){m='No robáis en este turno.'}
   else{now=true;m=`¿Creéis que ${n} se equivoca? Marcad el hueco bueno: si acertáis, la carta es vuestra. Si no, perdéis la ficha.`;b=btn('pick:'+k,'Robar (1 ficha)','big')+btn('pass:'+k,'No robamos','line')}}
  else{const r=outcome();m=r.win===k?'¡Robada! La carta es vuestra.':r.st?.t===k&&t.l!=='n'?'Hueco correcto. Para llevaros la carta tenéis que haber dicho '+NAMED(t.l)+'.':u?'No os lleváis la carta y perdéis la ficha.':'No habéis robado.';
 }}
@@ -418,10 +418,29 @@ ${h?'':`<h3>Qué abre el QR</h3><div class="chips">${chip('mode:clip',!full,'Fra
 <div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;if(!dlg.open)dlg.showModal()}
 /* copia de la partida dentro de un enlace: sirve si el navegador la pierde o para seguir en otro dispositivo */
 const cut4=i=>i?i.slice(0,4):0,PHASES=['listen','place','say','steal','reveal'];
-function pack(){const g={...G(),deck:0};if(g.end){g.left=leftMs();g.end=null}g.teams=g.teams.map(t=>({...t,c:t.c.map(cut4)}));g.song=cut4(g.song);g.seen=cut4(g.seen);delete g.open;delete g.bad;
-  const b=new TextEncoder().encode(JSON.stringify({v:1,view:S.view,cfg:S.cfg,used:S.used.map(cut4).join(''),g}));let s='';for(const x of b)s+=String.fromCharCode(x);
-  return location.origin+location.pathname+'#p='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function unpack(x){try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
+/* el enlace va en binario: '2', dos letras de control y los datos. Las canciones van por su posición en songs.js: añadir siempre al final, sin borrar ni reordenar */
+const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',NIV=['n','p','e'];
+const sum=(s,ids)=>{let v=7;for(const c of s+ids.join(''))v=(v*31+c.charCodeAt(0))%4093;return AB[v>>6]+AB[v&63]};
+function pack(){const g=G(),k=S.cfg,b=[],w=(v,n)=>{while(n--)b.push(v>>n&1)},opt=(v,n)=>{w(v==null?0:1,1);if(v!=null)w(v,n)},ix=Object.fromEntries(SONGS.map((s,i)=>[s.id,i])),mask=a=>g.teams.forEach((t,i)=>w(a.includes(i)?1:0,1));
+  w(S.view==='end'?1:0,1);w(k.goal,6);w(k.secs,10);w(k.mode==='full'?1:0,1);w(k.here?1:0,1);w(k.wide===undefined?0:k.wide?2:1,2);w(k.len===10?1:k.len===15?2:0,2);
+  CATS.forEach(c=>w(k.cats.includes(c[0])?1:0,1));opt(k.y0==null?null:k.y0-Y0,7);opt(k.y1==null?null:k.y1-Y0,7);
+  w(g.teams.length,4);g.teams.forEach((t,i)=>{w(NIV.indexOf(t.l),2);w(t.f,3);const d=t.n==='Equipo '+(i+1),e=new TextEncoder().encode(t.n.slice(0,60));w(d?0:1,1);if(!d){w(e.length,8);e.forEach(x=>w(x,8))}});
+  w(g.turn,4);w(Math.min(g.round,999),10);opt(ix[g.song],10);opt(ix[g.seen],10);w(PHASES.indexOf(g.phase),3);opt(g.pos,7);w(g.st.length,4);g.st.forEach(s=>{w(s.t,4);w(s.pos,7)});opt(g.pick,4);
+  for(const m of[g.m||{},g.m2||{}])for(const x of'tay')w(m[x]?1:0,1);mask(g.pass||[]);const l=g.end?leftMs():g.left;opt(l==null?null:Math.min(600,Math.ceil(l/1000)),10);w(g.full?1:0,1);w(g.wait?1:0,1);w(g.lost?1:0,1);w(g.win?1:0,1);if(g.win)mask(g.win);
+  const own=i=>g.teams.findIndex(t=>t.c.includes(SONGS[i].id))+1,L=[...new Set([...S.used,...g.teams.flatMap(t=>t.c)])].map(i=>ix[i]).sort((a,b)=>a-b),gap=L.map((v,i)=>v-(i?L[i-1]+1:0)),cost=r=>gap.reduce((a,v)=>a+(v>>r)+1+r,0);
+  let r=0;for(let i=1;i<8;i++)if(cost(i)<cost(r))r=i;w(L.length,10);w(r,3);const o=Math.ceil(Math.log2(g.teams.length+1));L.forEach((v,i)=>{for(let q=gap[i]>>r;q--;)w(1,1);w(0,1);w(gap[i]&(1<<r)-1,r);w(own(v),o)});
+  while(b.length%6)b.push(0);let s='';for(let i=0;i<b.length;i+=6)s+=AB[parseInt(b.slice(i,i+6).join(''),2)];if(/[-_]$/.test(s))s+='A';
+  return location.origin+location.pathname+'#p=2'+sum(s,L.map(i=>cut4(SONGS[i].id)))+s}
+function short(x){const s=x.slice(3),b=[...s].flatMap(c=>{const v=AB.indexOf(c);if(v<0)throw 0;return[32,16,8,4,2,1].map(m=>v&m?1:0)});let at=0;
+  const w=n=>{let v=0;while(n--){if(at>=b.length)throw 0;v=v*2+b[at++]}return v},opt=n=>w(1)?w(n):null,flags=()=>({t:w(1),a:w(1),y:w(1)}),id=i=>{if(!SONGS[i])throw 0;return cut4(SONGS[i].id)};
+  const view=w(1)?'end':'play',cfg={goal:w(6),secs:w(10),mode:w(1)?'full':'clip',here:w(1)};const wd=w(2),ln=w(2);if(wd)cfg.wide=wd===2;if(ln)cfg.len=ln===1?10:15;
+  cfg.cats=CATS.filter(()=>w(1)).map(c=>c[0]);const a=opt(7),z=opt(7);if(a!==null)cfg.y0=Y0+a;if(z!==null)cfg.y1=Y0+z;
+  const teams=[],k=w(4);for(let i=0;i<k;i++){const t={l:NIV[w(2)],f:w(3),n:'Equipo '+(i+1),c:[]};if(w(1))t.n=new TextDecoder().decode(Uint8Array.from({length:w(8)},()=>w(8)));teams.push(t)}
+  const mask=()=>teams.map((t,i)=>w(1)?i:-1).filter(i=>i>=0),g={teams,turn:w(4),round:w(10)};const so=opt(10),se=opt(10);g.song=so===null?0:id(so);g.seen=se===null?0:id(se);g.phase=PHASES[w(3)];g.pos=opt(7);g.st=Array.from({length:w(4)},()=>({t:w(4),pos:w(7)}));g.pick=opt(4);
+  g.m=flags();g.m2=flags();g.pass=mask();const l=opt(10);g.left=l===null?null:l*1000;g.full=w(1);g.wait=w(1);g.lost=w(1);g.win=w(1)?mask():null;
+  const n=w(10),r=w(3),o=Math.ceil(Math.log2(k+1)),L=[];let at2=-1;for(let i=0;i<n;i++){let q=0;while(w(1))q++;at2+=1+(q<<r)+w(r);L.push(id(at2));const t=w(o);if(t)teams[t-1].c.push(at2)}
+  if(sum(s,L)!==x.slice(1,3))throw 0;for(const t of teams)t.c=t.c.sort((a,b)=>SONGS[a].y-SONGS[b].y).map(id);cfg.teams=teams;return{v:1,view,cfg,used:L.join(''),g}}
+function unpack(x){try{const d=x[0]==='2'?short(x):JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
   const c=d.cfg,q=d.g,lv=l=>LVT[l]?l:'n',name=t=>String(t).slice(0,60);if(!q||!['play','end'].includes(d.view)||!q.teams.length||q.teams.length>12)return null;
   const teams=q.teams.map(t=>({n:name(t.n),l:lv(t.l),c:t.c.map(i=>full[i]).filter(Boolean),f:n(t.f,0,MAX,0)})),k=teams.length,used=(String(d.used).match(/.{4}/g)||[]).map(i=>full[i]).filter(Boolean);
   const cfg={...fresh().cfg,teams:c.teams.map(t=>({n:name(t.n),l:lv(t.l)})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)),goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;if([10,15].includes(c.len))cfg.len=c.len;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
@@ -501,7 +520,7 @@ const act={
  gap(i){i=+i;const g=G();if(g.phase==='place'){snap();g.pos=i;viewT=null}else if(g.phase==='steal'&&g.pick!==null){snap();g.teams[g.pick].f--;g.st.push({t:g.pick,pos:i});g.pick=null}},
  lock(){snap();const g=G();if(S.cfg.secs)g.left=leftMs();g.end=null;g.phase='say'},
  said(){snap();const g=G();g.pass=[];if(g.teams.some((t,k)=>canSteal(k)))g.phase='steal';else act.show()},
- pass(k){k=+k;const g=G(),p=g.pass||(g.pass=[]),i=p.indexOf(k);if(g.pick===k)g.pick=null;i<0?p.push(k):p.splice(i,1)},
+ pass(k){k=+k;const g=G();g.pass=g.pass||[];if(g.pass.includes(k))return;snap();if(g.pick===k)g.pick=null;g.pass.push(k);if(g.teams.every((t,j)=>!canSteal(j)||g.pass.includes(j)||g.st.some(s=>s.t===j)))act.show()},
  unlock(){const g=G();g.st.forEach(s=>g.teams[s.t].f++);g.st=[];g.pick=null;g.pass=[];g.phase='place'},
  pick(k){k=+k;const g=G(),u=g.st.findIndex(s=>s.t===k);viewT=null;if(u>=0){g.teams[k].f++;g.st.splice(u,1);g.pick=null}else g.pick=g.pick===k?null:k},
  reveal(){snap();act.show()},

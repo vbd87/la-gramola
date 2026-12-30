@@ -1,4 +1,5 @@
 // t título, a artista, y año de la primera publicación, c categoría, id pista de Spotify, p fragmento de 30 s, f fuente del año
+// El orden importa: los enlaces de partidas guardadas usan la posición. Añadir siempre al final, sin borrar ni reordenar
 window.SONGS=[
 {"id": "1aZc9YBrZpKCE1YqSMV5Vg", "t": "Chica de ayer", "a": "Nacha Pop", "y": 1980, "c": "esp", "p": "fc17f8cb2794ce326001866095841506fb2cd5d7", "f": "https://es.wikipedia.org/wiki/Chica_de_ayer"},
 {"id": "5ORUJZT75gCQLn8mtP9zgQ", "t": "Déjame", "a": "Los Secretos", "y": 1980, "c": "esp", "p": "cd8806b0c2df9245d4a497d530da14f12e3fac07", "f": "https://es.wikipedia.org/wiki/D%C3%A9jame"},
