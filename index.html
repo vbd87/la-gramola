@@ -65,6 +65,7 @@ background:radial-gradient(circle,var(--paper) 0 3.5%,var(--yel) 4% 33%,transpar
 .disc.ghost{position:fixed;left:0;top:0;width:118px;height:118px;z-index:20;pointer-events:none;filter:drop-shadow(0 10px 10px #0006)}
 @keyframes spin{to{transform:rotate(1turn)}}
 .clock{font:400 64px/1 "Bowlby One";font-variant-numeric:tabular-nums}
+.lab{font-weight:800;font-size:15px}
 .clock.low{color:var(--red)}
 .bar{height:12px;border-radius:6px;background:#ecd9b8;width:min(420px,100%);overflow:hidden}
 .bar div{height:100%;background:var(--teal);width:100%}
@@ -156,7 +157,7 @@ a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;
 .years input::-webkit-slider-runnable-track{background:none;height:44px}.years input::-moz-range-track{background:none}
 .years input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;margin-top:8px;border-radius:50%;background:var(--yel);border:3px solid var(--ink);cursor:grab}
 .years input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--yel);border:3px solid var(--ink)}
-.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:12px}
+.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
 .gear{display:grid;place-items:center;padding:4px 9px!important}.wide header .gear{flex:0 0 auto}
 .menu{display:grid;gap:10px}.menu button{text-align:left}.menu .note{margin:0}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:24px;max-width:620px;width:calc(100% - 32px);max-height:86dvh;overflow:auto}
@@ -183,14 +184,14 @@ const DEC={3:'#5b4636',4:'#5b4636',5:'#7a4a12',6:'#b0480c',7:'#8a5a00',8:'#a81f6
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
-const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:60,mode:'clip',by:false,v2:1,v3:1,here:WEB},used:[],g:null});
+const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:WEB?30:60,mode:'clip',v2:1,v3:1,v4:1,here:WEB},used:[],g:null});
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
 const load=d=>{if(valid(d)){S=d;mend()}};
 /* una partida guardada puede traer canciones que ya no están en la lista, o el reloj vencido con la página cerrada */
 function mend(){const g=S.g,k=S.cfg;
   if(!k.v2){k.v2=1;if(CATS.every(c=>c[0]==='indie'||k.cats.includes(c[0])))k.cats.push('indie')}
-  if(!k.v3&&S.view!=='play'){k.v3=1;k.by=false}
+  if(!k.v4&&S.view!=='play'){k.v4=1;delete k.by;delete k.rnd;k.cats=CATS.map(c=>c[0]);if(WEB)k.secs=30}
   S.used=S.used.filter(i=>byId[i]);if(!g)return;
   let ch=false;g.deck=g.deck.filter(i=>byId[i]);
   for(const t of g.teams){const c=t.c.filter(i=>byId[i]);const o=[...c].sort((a,b)=>byId[a].y-byId[b].y);if(o.join()!==t.c.join())ch=true;t.c=o}
@@ -243,7 +244,7 @@ function start(){
   let old=0;G().teams.forEach((t,k)=>{if(byId[t.c[0]].y<byId[G().teams[old].c[0]].y)old=k});
   G().turn=old;S.view='play';hist=[];newSong();
 }
-function newSong(){hush();const g=G();g.peek=false;g.song=draw();g.phase='listen';g.pos=null;g.st=[];g.pick=null;g.m={};g.end=null;g.left=null;g.pass=[];g.full=S.cfg.mode==='full'&&!S.cfg.here;beeped=0;viewT=null;
+function newSong(){hush();const g=G();g.peek=false;g.wait=false;g.song=draw();g.phase='listen';g.pos=null;g.st=[];g.pick=null;g.m={};g.end=null;g.left=null;g.pass=[];g.full=S.cfg.mode==='full'&&!S.cfg.here;beeped=0;viewT=null;
   if(!g.song)finish()}
 const canSteal=k=>{const g=G(),t=g.teams[k];return k!==g.turn&&t.f>0&&!(t===dj()&&g.seen===g.song)};
 function finish(){hush();const g=G();const m=Math.max(...g.teams.map(t=>t.c.length));g.win=g.teams.map((t,k)=>k).filter(k=>g.teams[k].c.length===m);g.lost=coop()&&m<S.cfg.goal;S.view='end'}
@@ -252,7 +253,7 @@ function outcome(){
   const g=G(),y=song().y,ok=fits(cur(),g.pos,y),r={ok,win:null,tok:0,lines:[]},a=cur();
   if(ok&&named(coop()?a.l:a.l,g.m))r.win=g.turn;
   if(!ok){const s=g.st.find(s=>fits(a,s.pos,y));if(s){r.st=s;if(named(g.teams[s.t].l,g.m2||{}))r.win=s.t}}
-  if(!coop()&&a.l==='n'){if(g.m.t&&g.m.a)r.tok++;if(S.cfg.by&&g.m.y)r.tok++;r.tok=Math.min(r.tok,Math.max(0,MAX-a.f))}
+  if(!coop()&&a.l==='n'){if(g.m.t&&g.m.a)r.tok++;r.tok=Math.min(r.tok,Math.max(0,MAX-a.f))}
   if(coop()&&r.win===null)r.tok=-1;
   r.lines.push(r.win===g.turn?'La carta es para '+a.n+'.':r.win!==null?'Carta robada: es para '+g.teams[r.win].n+'.':ok?'Bien colocada, pero falta acertar '+(a.l==='e'?'título, artista y año':'título y artista')+'.':'La carta se descarta.');
   if(r.st&&r.win===r.st.t&&g.teams[r.win].l!=='n'){r.back=true;r.lines.push('Recupera la ficha del robo.')}
@@ -270,7 +271,7 @@ const running=()=>S.view==='play'&&G().phase==='place'&&G().end;
 const leftMs=()=>{const g=G();return g.end?Math.max(0,g.end-Date.now()):g.left??S.cfg.secs*1000};
 function beep(f,d,w){if(!ac)return;try{const o=ac.createOscillator(),v=ac.createGain();o.type=w||'triangle';o.frequency.value=f;v.gain.setValueAtTime(.25,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function tick(){
-  if(S.view!=='play'||G().phase!=='place'||!S.cfg.secs)return;
+  if(S.view!=='play'||G().phase!=='place'||!S.cfg.secs||G().wait)return;
   const ms=leftMs(),s=Math.ceil(ms/1000),c=document.getElementById('clock');if(!c)return;
   c.textContent=s;const low=s<=10;c.classList.toggle('low',low);
   const b=document.getElementById('bar');b.classList.toggle('low',low);b.firstElementChild.style.width=ms/S.cfg.secs/10+'%';
@@ -287,6 +288,7 @@ const dj=()=>{const g=G();return coop()?null:g.teams[(g.turn+1)%g.teams.length]}
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const chip=(a,on,t)=>btn(a,t,'chip',`aria-pressed="${!!on}"`);
 
+const secsUI=()=>`<div class="chips">${[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Sin límite']].map(([v,t])=>chip('secs:'+v,S.cfg.secs===v,t)).join('')}</div><p class="note">${S.cfg.secs?(WEB&&S.cfg.here?`Primero suenan los ${len()} segundos de canción. Al terminar, empieza a contar el tiempo para colocar la carta. Podéis colocarla antes si lo tenéis claro.`:'Es el tiempo para colocar la carta. Empieza cuando pulsáis «Ya suena», así que incluye lo que tardéis en escuchar.'):'Podéis pensarlo todo lo que queráis.'}</p>`;
 function setup(){const c=S.cfg;return `
 <div class="setup"><div class="hero"><div><h1>La Gramola</h1><p style="margin-top:12px;font-size:18px">Suena una canción. ¿Va antes o después de las que ya tenéis? Ordenad vuestra colección de discos por año.</p></div>
 <svg viewBox="0 0 300 330" aria-hidden="true"><path d="M30 330V130a120 120 0 0 1 240 0v200z" fill="#ffc62f"/><path d="M48 330V134a102 102 0 0 1 204 0v196z" fill="#0d6a69"/><path d="M66 190v-54a84 84 0 0 1 168 0v54z" fill="#fff4df"/><circle cx="150" cy="136" r="62" fill="#2b0d0a"/><circle cx="150" cy="136" r="50" fill="none" stroke="#5a3a37" stroke-width="2"/><circle cx="150" cy="136" r="40" fill="none" stroke="#5a3a37" stroke-width="2"/><circle cx="150" cy="136" r="23" fill="#c5261d"/><circle cx="150" cy="136" r="4" fill="#fff4df"/><path d="M226 84l-10 60-28 14" fill="none" stroke="#c5261d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="200" width="168" height="30" rx="6" fill="#ffc62f"/>${[0,1,2,3,4,5].map(i=>`<rect x="${74+i*26}" y="207" width="20" height="16" rx="3" fill="${i%2?'#c5261d':'#fff4df'}"/>`).join('')}${[0,1,2,3,4,5,6].map(i=>`<rect x="${72+i*24}" y="244" width="12" height="72" rx="6" fill="#fff4df"/>`).join('')}</svg></div>
@@ -294,19 +296,19 @@ function setup(){const c=S.cfg;return `
 <section><h3>Equipos</h3>${c.teams.map((t,i)=>`<div class="team"><input id="tn${i}" data-tn="${i}" maxlength="18" aria-label="Nombre del equipo ${i+1}" value="${esc(t.n)}"><select id="tl${i}" data-tl="${i}" aria-label="Nivel del equipo ${i+1}">${Object.entries(LV).map(([k,v])=>`<option value="${k}" ${t.l===k?'selected':''}>${v}</option>`).join('')}</select>${btn('del:'+i,'×','x',`aria-label="Quitar equipo ${i+1}" ${c.teams.length<2?'disabled':''}`)}</div>`).join('')}
 ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<p class="note">${c.teams.length===1?'Con un solo equipo jugáis en cooperativo: cinco fichas y perdéis una con cada fallo.':`Ganan todos igual: el primero que llegue a ${c.goal} cartas. El nivel cambia lo que hace falta para llevarse cada una. Cada equipo puede tener el suyo, así se iguala la partida.`}</p>
 <dl class="lv"><dt>Fácil</dt><dd>Basta con colocar bien la carta.${c.teams.length>1?' Empezáis con 2 fichas y ganáis otra cada vez que digáis título y artista.':''}</dd><dt>Pro</dt><dd>Hay que colocarla bien y decir título y artista${c.teams.length>1?', también para robar. Empezáis con 5 fichas y no se ganan más, pero la del robo vuelve si sale bien.':'.'}</dd><dt>Experto</dt><dd>Lo mismo que en Pro, y además el año exacto.${c.teams.length>1?' Empezáis con 3 fichas.':''}</dd></dl></section>
-<section><h3>Categorías</h3><div class="chips">${CATS.map(([k,v])=>chip('cat:'+k,c.cats.includes(k),v+' <small>'+SONGS.filter(s=>s.c===k&&inYears(s)).length+'</small>')).join('')}</div><p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">Solo suenan las categorías marcadas. Entre partidas no se repiten hasta agotarlas.</p><div class="row" style="margin-top:10px">${btn('all','Marcar todas','line',c.cats.length===CATS.length?'disabled':'')}${btn('none','Quitar todas','line',c.cats.length?'':'disabled')}${btn('glos','Ver el glosario','line')}</div></section>
-<section><h3>Entre qué años jugáis</h3><p><b id="yt" role="status">${yearText()}</b>, <span data-total>${total()}</span></p>
+<section><h3>Categorías</h3><div class="row" style="margin-bottom:12px">${btn('all','Marcar todas','line',c.cats.length===CATS.length?'disabled':'')}${btn('none','Quitar todas','line',c.cats.length?'':'disabled')}${btn('glos','Ver el glosario','line')}</div><div class="chips">${CATS.map(([k,v])=>chip('cat:'+k,c.cats.includes(k),v+' <small>'+SONGS.filter(s=>s.c===k&&inYears(s)).length+'</small>')).join('')}</div><p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">Solo suenan las categorías marcadas. Entre partidas no se repiten hasta agotarlas.</p></section>
+<section><h3>Entre qué años jugáis</h3><p><b id="yt" role="status">${yearText()}</b>, <span data-n>${plural(pool().length,'canción','canciones')}</span></p>
 <div class="years"><i id="yb" style="${yearBar()}"></i><input type="range" id="ya" data-yr="0" min="${Y0}" max="${Y1}" step="5" value="${span()[0]}" aria-label="Desde el año"><input type="range" id="yz" data-yr="1" min="${Y0}" max="${Y1}" step="5" value="${span()[1]}" aria-label="Hasta el año"></div><div class="scale" aria-hidden="true"><span>1945</span><span>1965</span><span>1985</span><span>2005</span><span>2025</span></div>
-<div class="chips">${[[Y0,Y1,'Todos'],[1960,1980,'De 1960 a 1980'],[1980,2000,'De 1980 a 2000'],[1980,2010,'De 1980 a 2010'],[2000,Y1,'Desde 2000']].map(([a,b,t])=>chip('years:'+a+'-'+b,span()[0]===a&&span()[1]===b,t)).join('')}</div></section>
+</section>
 <section><h3>Cartas para ganar</h3><div class="chips">${[5,7,10,15,20].map(v=>chip('goal:'+v,c.goal===v,v)).join('')}</div><p class="note">${c.goal===10?'Diez es la cifra del juego original.':c.goal>10?'Partida larga: con diez cartas ya suele durar una media hora.':'Partida corta. En el juego original son diez.'}</p></section>
-<section><h3>Tiempo por canción</h3><div class="chips">${[[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Sin tiempo']].map(([v,t])=>chip('secs:'+v,c.secs===v,t)).join('')}</div></section>
-<section><h3>Dónde suena la canción</h3><div class="chips">${chip('here:0',!c.here,'En otro móvil, con QR')}${chip('here:1',c.here,'En este dispositivo')}</div>${c.here?'<p class="note">Sin QR: un botón abre un fragmento de 30 segundos en otra pestaña, sin título ni artista. Le dais al play y volvéis al juego.</p>'.replace(/.*/s,m=>WEB?'<p class="note">Sin QR: suena aquí mismo un fragmento de 30 segundos, sin título ni artista. El trozo lo elige Spotify y no suele ser el comienzo de la canción.</p>':m):''}${WEB&&c.here?`<h3 style="margin-top:16px">Cuánto suena</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v===30?'30 s, entero':v+' s')).join('')}</div>${len()<30?`<div class="chips" style="margin-top:8px">${chip('rnd:0',!S.cfg.rnd,'Desde el principio del fragmento')}${chip('rnd:1',S.cfg.rnd,'En un punto al azar')}</div>`:''}`:''}</section>
+<section><h3>Dónde suena la canción</h3><div class="chips">${chip('here:0',!c.here,'En otro móvil, con QR')}${chip('here:1',c.here,'En este dispositivo')}</div>${c.here?'<p class="note">Sin QR: un botón abre un fragmento de 30 segundos en otra pestaña, sin título ni artista. Le dais al play y volvéis al juego.</p>'.replace(/.*/s,m=>WEB?'<p class="note">Sin QR: suena aquí mismo un fragmento de 30 segundos, sin título ni artista. El trozo lo elige Spotify y no suele ser el comienzo de la canción.</p>':m):''}</section>
 ${c.here?'':`<section><h3>Qué abre el QR</h3><div class="chips">${chip('mode:clip',c.mode==='clip','Fragmento a ciegas')}${chip('mode:full',c.mode==='full','Canción en Spotify')}</div><p class="note">${c.mode==='clip'?'Suenan 30 segundos y no aparece ni el título ni el artista. Quien escanea también puede robar.':'Suena entera, pero quien escanea ve el título. Por eso su equipo no puede robar en ese turno.'}</p></section>`}
+${WEB&&c.here?`<section><h3>Cuánto suena la canción</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v+' s')).join('')}</div></section>`:''}
+<section><h3>Tiempo para responder</h3>${secsUI()}</section>
 <section><h3>Tablero</h3><div class="chips">${chip('wide:1',wide(),'Todos los equipos a la vez')}${chip('wide:0',!wide(),'Solo quien juega')}</div></section>
-<section><h3>Año exacto</h3><div class="chips">${chip('by',c.by,'Da una ficha extra')}</div><p class="note">Regla casera: en el juego original el año exacto no da fichas.</p></section>
-<div class="row">${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('paste','Recuperar una copia','line'):''}</div>${WEB?`<p class="note" style="margin:0">La partida se guarda sola en este navegador. No juguéis en una ventana privada ni borréis los datos de Safari.${navigator.standalone===false?' Lo más seguro en iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.':''}</p>`:''}
+<div class="row">${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('paste','Recuperar una partida guardada','line'):''}</div>${WEB?`<p class="note" style="margin:0">La partida se guarda sola en este navegador. No juguéis en una ventana privada ni borréis los datos de Safari.${navigator.standalone===false?' Lo más seguro en iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.':''}</p>`:''}
 ${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías o bajad las cartas para ganar.</p>':''}
-<p class="note" id="saved" style="margin:0">${savedMsg()}</p></div></div>`}
+${WEB&&!risk&&!lostSave?'':`<p class="note" id="saved" style="margin:0">${savedMsg()}</p>`}</div></div>`}
 
 const NAMED=l=>l==='e'?'título, artista y año':'título y artista';
 const where=(c,i)=>i===0?'antes de '+c[0].y:i===c.length?'después de '+c[i-1].y:'entre '+c[i-1].y+' y '+c[i].y;
@@ -314,8 +316,8 @@ const where=(c,i)=>i===0?'antes de '+c[0].y:i===c.length?'después de '+c[i-1].y
 const snd=()=>`<button data-a="snd" data-snd class="line">${aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'}</button>`;
 function team(k){const g=G(),t=g.teams[k],a=cur(),ph=g.phase,n=`<b>${esc(a.n)}</b>`;let m='',b='',now=false;
 if(k===g.turn){now=ph!=='steal';
- if(ph==='listen'){m='Os toca. Escuchad la canción.';b=btn('skip','Cambiar canción (1 ficha)','line',t.f<1?'disabled':'')}
- else if(ph==='place'){m=g.pos===null?'Arrastrad el disco hasta su hueco, o tocad el + del hueco que elijáis.':'¿Lo dejáis ahí? Para cambiarlo, arrastradlo o tocad otro +.';b=btn('lock','Confirmar posición','big',g.pos===null?'disabled':'')}
+ if(ph==='listen'){m='Os toca. Escuchad la canción.';b=WEB&&S.cfg.here?'':btn('skip','Cambiar canción (1 ficha)','line',t.f<1?'disabled':'')}
+ else if(ph==='place'){m=g.pos===null?'Arrastrad el disco hasta su hueco, o tocad el + del hueco que elijáis.':'¿Lo dejáis ahí? Para cambiarlo, arrastradlo o tocad otro +.';b=btn('lock','Confirmar posición','big',g.pos===null?'disabled':'')+btn('skip','Cambiar canción (1 ficha)','line',t.f<1?'disabled':'')}
  else if(ph==='say'){m='Decid en voz alta <b>título, artista y año</b>.';b=btn('said','Ya lo hemos dicho','big')+btn('unlock','Volver a colocar','line')}
  else if(ph==='steal'){m='Posición confirmada. Esperad a ver si os roban.';b=btn('unlock','Volver a colocar','line')}
  else{now=false;m=outcome().ok?'Bien colocada.':'No iba ahí.'}}
@@ -335,19 +337,19 @@ return `<div class="do ${now?'now':''}"><p>${m}</p>${b?`<div class="row">${b}</d
 
 function stage(w){const g=G(),a=cur(),s=song(),d=dj(),sec=S.cfg.secs,here=S.cfg.here;
 if(g.phase==='listen'&&here&&WEB)return `<div class="disc" role="img" aria-label="Disco misterioso"></div><div class="txt"><h2>${esc(a.n)}, os toca escuchar</h2>${g.bad===g.song?'<p>No se ha podido cargar. Probad otra vez o pasad a otra canción.</p>':''}
-${btn('play',sec?'▶ Poner la canción y el tiempo':'▶ Poner la canción','big')}<div class="row">${w?'':btn('skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':'')}${btn('broken','No funciona, otra','line')}${btn('here:0','Usar un QR','line')}</div></div>`;
+${btn('play','▶ Poner la canción','big')}<div class="row">${btn('broken','No funciona, otra','line')}${btn('here:0','Usar un QR','line')}</div></div>`;
 if(g.phase==='listen')return `${here?'<div class="disc" role="img" aria-label="Disco misterioso"></div>':`<div class="qr" role="img" aria-label="Código QR de la canción">${qr(url())}</div>`}<div class="txt"><h2>${esc(a.n)}, os toca escuchar</h2>
 ${here?`<p style="font-size:18px">Se abre en otra pestaña, sin título. Dadle al play y volved aquí.</p><a class="big ${g.open===g.song?'line':''}" ${g.open===g.song?'style="background:none"':''} data-open href="${url()}" target="_blank" rel="noopener">${g.open===g.song?'Abrirla otra vez':'Abrir la canción'}</a>${btn('go',sec?'Ya suena: empezar el tiempo':'Ya suena',g.open===g.song?'big':'line')}`
 :`<p style="font-size:18px">${d?`<b>${esc(d.n)}</b>: escanead`:'Escanead'} con un móvil y ${g.full?'tapad la pantalla, porque Spotify enseña el título.':'dadle al play. No sale el título.'}</p>
 ${btn('go',sec?'Ya suena: empezar el tiempo':'Ya suena','big')}`}
 <div class="row">${w?'':btn('skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':'')}${btn('broken','No funciona, otra','line')}${here?btn('here:0','Usar un QR','line'):btn('here:1','Sin móvil: abrirla aquí','line')}</div></div>`;
-if(g.phase==='place'){const out=sec&&!g.end&&g.left===0,ms=leftMs();return `${g.pos===null?`<div class="disc ${g.end||!sec?'play':''}" data-drag role="img" aria-label="Disco misterioso, arrástralo a la línea temporal"></div>`:''}<div class="txt" ${g.pos===null?'':'style="grid-column:1/-1"'}>
+if(g.phase==='place'){const wt=g.wait&&here&&WEB,out=sec&&!wt&&!g.end&&g.left===0,ms=leftMs();return `${g.pos===null?`<div class="disc ${g.end||!sec||wt?'play':''}" data-drag role="img" aria-label="Disco misterioso, arrástralo a la línea temporal"></div>`:''}<div class="txt" ${g.pos===null?'':'style="grid-column:1/-1"'}>
 <h2>${out?'¡Tiempo! Colocadlo ya':g.pos===null?'Arrastrad el disco o tocad un +':'¿Lo dejáis ahí?'}</h2>
-${sec?`<div class="row"><div class="clock ${ms<=1e4?'low':''}" id="clock" role="timer">${Math.ceil(ms/1000)}</div>${out?'':btn('pause',g.end?'Pausar':'Seguir','line')}</div><div class="bar ${ms<=1e4?'low':''}" id="bar"><div style="width:${ms/sec/10}%"></div></div>`:''}
+${wt?`<div class="row"><span class="lab">Escuchando</span><div class="clock" id="lc" role="timer">${aud?Math.max(0,Math.ceil(Math.min(len(),aud.duration||30)-aud.currentTime)):len()}</div></div>${sec?`<p>Después tenéis ${sec} s para responder.</p>`:''}`:sec?`<div class="row">${here&&WEB?'<span class="lab">Para responder</span>':''}<div class="clock ${ms<=1e4?'low':''}" id="clock" role="timer">${Math.ceil(ms/1000)}</div>${out?'':btn('pause',g.end?'Pausar':'Seguir','line')}</div><div class="bar ${ms<=1e4?'low':''}" id="bar"><div style="width:${ms/sec/10}%"></div></div>`:''}
 ${w?'':`<p>${g.pos===null?'Las dos formas valen: elegid el hueco que le toca por su año.':'Para cambiarlo, arrastradlo o tocad otro +.'}</p>`}
-<div class="row">${w?'':btn('lock','Confirmar posición','big',g.pos===null?'disabled':'')}${here&&WEB?snd():btn('back',here?'Volver a la canción':'Ver el QR','line')}</div></div>`}
+<div class="row">${w?'':btn('lock','Confirmar posición','big',g.pos===null?'disabled':'')+btn('skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':'')}${here&&WEB?snd():btn('back',here?'Volver a la canción':'Ver el QR','line')}</div></div>`}
 if(g.phase==='say')return `<div class="txt" style="grid-column:1/-1"><h2>${esc(a.n)}, decidlo en voz alta</h2><ul class="say"><li>Título</li><li>Artista</li><li>Año</li></ul>
-<p>${a.l!=='n'?`Sin ${NAMED(a.l)} no ganáis la carta.`:coop()?'Así veis cuánto sabéis de verdad.':a.f>=MAX?'Ya tenéis cinco fichas, el máximo.':'Título y artista dan una ficha.'+(S.cfg.by?' El año exacto, otra.':'')} Si no lo sabéis, seguid igual.</p>
+<p>${a.l!=='n'?`Sin ${NAMED(a.l)} no ganáis la carta.`:coop()?'Así veis cuánto sabéis de verdad.':a.f>=MAX?'Ya tenéis cinco fichas, el máximo.':'Título y artista dan una ficha.'} Si no lo sabéis, seguid igual.</p>
 ${here&&WEB?snd():''}${w?'':`<div class="row">${btn('said','Ya lo hemos dicho','big')}${btn('unlock','Volver a colocar','line')}</div>`}</div>`;
 if(g.phase==='steal'){const wait=g.teams.filter((t,k)=>canSteal(k)&&!g.st.some(x=>x.t===k)&&!(g.pass||[]).includes(k));return `<div class="txt" style="grid-column:1/-1"><h2>¿Alguien quiere robar?</h2>
 <p>${wait.length?`${w?'Decidid en vuestra sección. ':''}Falta por decidir: <b>${wait.map(t=>esc(t.n)).join(', ')}</b>.`:'Todos listos.'}</p>
@@ -391,26 +393,26 @@ dlg.innerHTML=`<h2>Qué es cada cosa</h2><h3 style="margin-top:0">Cómo vais</h3
 <span><span class="hole">+</span></span><p><b>Hueco.</b> Un sitio donde puede ir el disco. Tocad el + para colocarlo ahí sin arrastrar.</p>
 <span><span class="turn"></span></span><p><b>Borde amarillo.</b> El equipo que juega este turno.</p></div>
 <div class="row"><button data-d="close" class="big">Volver al juego</button>${btn('rules','Ver las reglas','line')}</div>`;dlg.showModal();dlg.scrollTop=0}
-function menu(){dlg.innerHTML=`<h2>Menú</h2><div class="menu">${btn('rules','Cómo se juega')}${document.fullscreenEnabled||document.webkitFullscreenEnabled?btn('full',fsOn()?'Salir de pantalla completa':'Pantalla completa'):''}${WEB?btn('copy','Guardar una copia de la partida'):''}${btn('quit','Salir de la partida')}</div><div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;wire()}
+function menu(){dlg.innerHTML=`<h2>Menú</h2><div class="menu">${btn('rules','Cómo se juega')}${document.fullscreenEnabled||document.webkitFullscreenEnabled?btn('full',fsOn()?'Salir de pantalla completa':'Pantalla completa'):''}${WEB?btn('copy','Guardar la partida en un enlace'):''}${btn('quit','Salir de la partida')}</div><div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;wire()}
 function conf(){const g=G(),h=S.cfg.here,full=g.phase==='listen'?g.full:S.cfg.mode==='full';dlg.innerHTML=`<h2>Configuración</h2>${g.teams.length>1?`<h3>Líneas a la vista</h3><div class="chips">${chip('wide:1',wide(),'Todas a la vez')}${chip('wide:0',!wide(),'Solo la de quien juega')}</div>`:''}
 <h3>Dónde suena la canción</h3><div class="chips">${chip('here:1',h,'En este dispositivo')}${chip('here:0',!h,'En otro móvil, con QR')}</div>
-${WEB&&h?`<h3 style="margin-top:16px">Cuánto suena</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v===30?'30 s, entero':v+' s')).join('')}</div>${len()<30?`<div class="chips" style="margin-top:8px">${chip('rnd:0',!S.cfg.rnd,'Desde el principio del fragmento')}${chip('rnd:1',S.cfg.rnd,'En un punto al azar')}</div>`:''}`:''}
+${WEB&&h?`<h3>Cuánto suena la canción</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v+' s')).join('')}</div>`:''}
 ${h?'':`<h3>Qué abre el QR</h3><div class="chips">${chip('mode:clip',!full,'Fragmento a ciegas')}${chip('mode:full',full,'Canción en Spotify')}</div><p class="note">En Spotify se ve el título, así que quien escanea no puede robar en ese turno.</p>`}
 <div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;if(!dlg.open)dlg.showModal()}
 /* copia de la partida dentro de un enlace: sirve si el navegador la pierde o para seguir en otro dispositivo */
 const cut4=i=>i?i.slice(0,4):0,PHASES=['listen','place','say','steal','reveal'];
-function pack(){const g={...G(),deck:0};if(g.end){g.left=leftMs();g.end=null}g.teams=g.teams.map(t=>({...t,c:t.c.map(cut4)}));g.song=cut4(g.song);g.seen=cut4(g.seen);delete g.open;delete g.bad;delete g.cut;
+function pack(){const g={...G(),deck:0};if(g.end){g.left=leftMs();g.end=null}g.teams=g.teams.map(t=>({...t,c:t.c.map(cut4)}));g.song=cut4(g.song);g.seen=cut4(g.seen);delete g.open;delete g.bad;
   const b=new TextEncoder().encode(JSON.stringify({v:1,view:S.view,cfg:S.cfg,used:S.used.map(cut4).join(''),g}));let s='';for(const x of b)s+=String.fromCharCode(x);
   return location.origin+location.pathname+'#p='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unpack(x){try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
   const c=d.cfg,q=d.g,lv=l=>LVT[l]?l:'n',name=t=>String(t).slice(0,60);if(!q||!['play','end'].includes(d.view)||!q.teams.length||q.teams.length>12)return null;
   const teams=q.teams.map(t=>({n:name(t.n),l:lv(t.l),c:t.c.map(i=>full[i]).filter(Boolean),f:n(t.f,0,MAX,0)})),k=teams.length,used=(String(d.used).match(/.{4}/g)||[]).map(i=>full[i]).filter(Boolean);
-  const cfg={...fresh().cfg,teams:c.teams.map(t=>({n:name(t.n),l:lv(t.l)})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)),goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',by:!!c.by,here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;if([10,15].includes(c.len))cfg.len=c.len;cfg.rnd=!!c.rnd;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
-  const turn=n(q.turn,0,k-1,0),L=teams[turn].c.length,g={teams,turn,round:n(q.round,1,999,1),song:full[q.song]||null,seen:full[q.seen]||null,phase:PHASES.includes(q.phase)?q.phase:'listen',pos:n(q.pos,0,L,null),st:(q.st||[]).filter(s=>n(s.t,0,k-1,-1)>=0&&n(s.pos,0,L,-1)>=0).map(s=>({t:s.t,pos:s.pos})),pick:n(q.pick,0,k-1,null),m:flags(q.m),m2:flags(q.m2),pass:(q.pass||[]).filter(z=>n(z,0,k-1,-1)>=0),end:null,left:q.left===null?null:Math.min(600000,Math.max(0,+q.left||0)),full:!!q.full,peek:false,lost:!!q.lost,win:Array.isArray(q.win)?q.win.filter(z=>n(z,0,k-1,-1)>=0):null};
+  const cfg={...fresh().cfg,teams:c.teams.map(t=>({n:name(t.n),l:lv(t.l)})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)),goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;if([10,15].includes(c.len))cfg.len=c.len;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
+  const turn=n(q.turn,0,k-1,0),L=teams[turn].c.length,g={teams,turn,round:n(q.round,1,999,1),song:full[q.song]||null,seen:full[q.seen]||null,phase:PHASES.includes(q.phase)?q.phase:'listen',pos:n(q.pos,0,L,null),st:(q.st||[]).filter(s=>n(s.t,0,k-1,-1)>=0&&n(s.pos,0,L,-1)>=0).map(s=>({t:s.t,pos:s.pos})),pick:n(q.pick,0,k-1,null),m:flags(q.m),m2:flags(q.m2),pass:(q.pass||[]).filter(z=>n(z,0,k-1,-1)>=0),end:null,left:q.left===null?null:Math.min(600000,Math.max(0,+q.left||0)),full:!!q.full,wait:!!q.wait&&!!cfg.here&&WEB,peek:false,lost:!!q.lost,win:Array.isArray(q.win)?q.win.filter(z=>n(z,0,k-1,-1)>=0):null};
   if(g.pos===null&&!['listen','place'].includes(g.phase))g.phase='listen';if(d.view==='end'&&!g.win?.length)return null;
   g.deck=shuffle(SONGS.filter(s=>cfg.cats.includes(s.c)&&s.y>=(cfg.y0??Y0)&&s.y<=(cfg.y1??Y1)&&!used.includes(s.id)).map(s=>s.id));return{v:1,at:Date.now(),view:d.view,cfg,used,g}}catch(e){return null}}
-function copy(){const u=pack();dlg.innerHTML=`<h2>Copia de la partida</h2><p>Este enlace lleva dentro la partida tal como está ahora. Guárdalo en Notas o envíatelo. Al abrirlo, aquí o en otro dispositivo, podréis seguir desde este punto.</p><p style="margin-top:8px">No se actualiza solo: si seguís jugando, haced otra copia.</p><input readonly value="${esc(u)}" aria-label="Enlace de la copia" style="margin-top:14px"><p class="note" id="cn" role="status"></p><div class="row">${navigator.share?'<button data-d="share" class="big">Compartir enlace</button>':''}<button data-d="clip" class="${navigator.share?'line':'big'}">Copiar enlace</button><button data-d="close" class="line">Volver al juego</button></div>`;dlg.showModal()}
-function paste(){dlg.innerHTML='<h2>Recuperar una copia</h2><p>Pega el enlace que guardaste.</p><input id="pq" aria-label="Enlace de la copia" autocomplete="off" style="margin-top:14px"><p class="note" id="pn" role="status"></p><div class="row"><button data-d="load" class="big">Recuperar</button><button data-d="close" class="line">Cancelar</button></div>';dlg.showModal()}
+function copy(){const u=pack();dlg.innerHTML=`<h2>Guardar la partida en un enlace</h2><p>Este enlace lleva dentro la partida tal como está ahora. Guárdalo en Notas o envíatelo. Al abrirlo, aquí o en otro dispositivo, podréis seguir desde este punto.</p><p style="margin-top:8px">No se actualiza solo: si seguís jugando, guardad otro enlace.</p><input readonly value="${esc(u)}" aria-label="Enlace de la partida guardada" style="margin-top:14px"><p class="note" id="cn" role="status"></p><div class="row">${navigator.share?'<button data-d="share" class="big">Compartir enlace</button>':''}<button data-d="clip" class="${navigator.share?'line':'big'}">Copiar enlace</button><button data-d="close" class="line">Volver al juego</button></div>`;dlg.showModal()}
+function paste(){dlg.innerHTML='<h2>Recuperar una partida guardada</h2><p>Pega aquí el enlace de la partida. Es el que os da el juego en «Menú», «Guardar la partida en un enlace».</p><input id="pq" aria-label="Enlace de la partida guardada" autocomplete="off" style="margin-top:14px"><p class="note" id="pn" role="status"></p><div class="row"><button data-d="load" class="big">Recuperar</button><button data-d="close" class="line">Cancelar</button></div>';dlg.showModal()}
 /* avisos cuando el navegador no va a conservar la partida */
 let risk='';
 const RISK={off:'<b>Este navegador no deja guardar la partida.</b> Si cierras la página, se pierde. Sal de la ventana privada o permite las cookies y los datos de esta web.',priv:'<b>Parece una ventana privada.</b> La partida se borrará al cerrarla. Abre el juego en una ventana normal.'};
@@ -418,7 +420,7 @@ async function guard(){if(!WEB)return;try{localStorage.setItem(KEY+'t','1');loca
   /* Safari niega este almacén en las ventanas privadas */
   if(window.GestureEvent&&navigator.storage?.getDirectory)try{await navigator.storage.getDirectory()}catch(e){risk='priv';if(!drag)render()}}
 function fromLink(){if(!WEB||!location.hash.startsWith('#p='))return;const d=unpack(location.hash.slice(3));history.replaceState(null,'',location.pathname);
-  if(!d){dlg.innerHTML='<h2>No se puede abrir la copia</h2><p>El enlace está incompleto o dañado. Comprueba que lo has copiado entero.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>';dlg.showModal();return}
+  if(!d){dlg.innerHTML='<h2>No se puede abrir la partida guardada</h2><p>El enlace está incompleto o dañado. Comprueba que lo has copiado entero.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>';dlg.showModal();return}
   if(S.g&&S.view==='play')offer=d;else{load(d);hist=[];save()}}
 addEventListener('hashchange',()=>{fromLink();render()});
 /* ventana con el resultado */
@@ -426,7 +428,7 @@ function popup(first){const g=G(),a=cur(),r=outcome(),s=song(),stolen=r.win!==nu
 const kind=stolen?'st':r.ok?'ok':'no',head=stolen?'¡Carta robada!':r.ok?'¡Habéis acertado!':'¡Habéis fallado!';
 const conf=first&&kind!=='no'?Array.from({length:36},(_,i)=>`<i style="left:${Math.round(Math.random()*100)}%;background:${['#ffc62f','#0d6a69','#fff4df','#c5261d','#7fe0a4'][i%5]};--x:${Math.round(Math.random()*160-80)}px;--r:${Math.round(Math.random()*1400-700)}deg;animation-delay:${(Math.random()*.7).toFixed(2)}s"></i>`).join(''):'';
 return `<div class="pop" role="dialog" aria-modal="true" aria-label="Resultado">${conf}<div class="card ${kind} ${first?'in':''}"><h2><span>${head}</span></h2>${pic(s)}<div class="txt">
-<div><b>¿Qué ha dicho bien ${esc(a.n)}?</b><div class="row">${chip('m:t',g.m.t,'Título')}${chip('m:a',g.m.a,'Artista')}${S.cfg.by||a.l==='e'?chip('m:y',g.m.y,'Año exacto'):''}</div></div>
+<div><b>¿Qué ha dicho bien ${esc(a.n)}?</b><div class="row">${chip('m:t',g.m.t,'Título')}${chip('m:a',g.m.a,'Artista')}${a.l==='e'?chip('m:y',g.m.y,'Año exacto'):''}</div></div>
 ${r.st&&g.teams[r.st.t].l!=='n'?`<div><b>¿Y ${esc(g.teams[r.st.t].n)}, para robar?</b><div class="row">${chip('w:t',g.m2?.t,'Título')}${chip('w:a',g.m2?.a,'Artista')}${g.teams[r.st.t].l==='e'?chip('w:y',g.m2?.y,'Año exacto'):''}</div></div>`:''}
 <p class="res" role="status">${esc(r.lines.join(' '))}</p><div class="row">${btn('next',coop()?'Siguiente canción':'Siguiente turno','big')}${btn('peek','Ver el tablero','line')}</div></div></div></div>`}
 
@@ -442,7 +444,7 @@ else app.innerHTML=`${top}
 <div class="score">${g.teams.map((t,k)=>`<button data-a="view:${k}" class="${k===g.turn?'on':''} ${k===(viewT??g.turn)&&viewT!==null?'view':''}" aria-label="Ver la línea de ${esc(t.n)}: ${plural(t.c.length,'carta','cartas')}, ${plural(t.f,'ficha','fichas')}"><b>${esc(t.n)}</b><i>${t.c.length}/${S.cfg.goal}</i><span>${tok(t)}${t.l==='n'?'':' '+LV[t.l]}</span></button>`).join('')}</div>
 <section class="stage">${stage()}</section>${board(viewT??g.turn)}<p id="saved" class="foot">${savedMsg()}</p>`;
 if(g.phase==='reveal'&&!g.peek){const key=g.song+g.round,first=popped!==key;popped=key;app.insertAdjacentHTML('beforeend',popup(first));for(const e of app.children)if(!e.classList.contains('pop'))e.inert=true}}
-  if(risk)app.insertAdjacentHTML('afterbegin',`<div class="offer" role="alert"><p>${RISK[risk]}</p>${S.view==='play'?btn('copy','Guardar una copia','line'):''}${btn('calm','Entendido','big')}</div>`);
+  if(risk)app.insertAdjacentHTML('afterbegin',`<div class="offer" role="alert"><p>${RISK[risk]}</p>${S.view==='play'?btn('copy','Guardarla en un enlace','line'):''}${btn('calm','Entendido','big')}</div>`);
   if(offer)app.insertAdjacentHTML('afterbegin',`<div class="offer"><p><b>${WEB?'El enlace trae otra partida':'Hay una partida más reciente en tu cuenta'}</b> (${offer.g.teams.map(t=>esc(t.n)+' '+t.c.length).join(', ')}).</p>${btn('take','Recuperarla','big')}${btn('keep','Seguir con la de aquí','line')}</div>`);
   const n=document.getElementById('track');for(const e of app.querySelectorAll('.track[data-k]'))e.scrollLeft=sx[e.dataset.k]||0;if(n){const e=n.querySelector('.set,.good,.bad');if(e){const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();if(a.left<b.left||a.right>b.right)n.scrollLeft+=a.left-b.left-b.width/2+a.width/2}}
   const f=fi&&document.getElementById(fi)||fa&&app.querySelector(`[data-a="${fa}"]`);f?.focus({preventScroll:true});
@@ -457,19 +459,21 @@ let aud=null;
 const len=()=>S.cfg.len||30;
 const hush=()=>{if(aud){aud.onerror=null;aud.pause();aud=null}};
 const lab=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.textContent=aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'};
-function sound(){hush();const id=G().song,x=aud=new Audio(url()),g0=G();if(g0.cut?.id!==id||g0.cut.n!==len()||g0.cut.r!==!!S.cfg.rnd)g0.cut={id,n:len(),r:!!S.cfg.rnd,at:len()<30&&S.cfg.rnd?Math.round(Math.random()*(29-len())*10)/10:0};const at=g0.cut.at,to=at+g0.cut.n;
-  if(at){x.currentTime=at;x.onloadedmetadata=()=>{if(x.currentTime<at-.5)x.currentTime=at}}if(len()<30)x.ontimeupdate=()=>{if(aud===x&&x.currentTime>=to){hush();lab()}};x.onplay=x.onpause=x.onended=lab;const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){act.back();g.left=null}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
+/* acaba la canción y empieza el tiempo para responder */
+let late=false;
+function heard(id){hush();lab();const g=G();if(g?.song!==id||!g.wait)return;g.wait=false;if(g.phase==='place'&&S.cfg.secs)g.end=Date.now()+leftMs();if(drag){late=true;save()}else commit()}
+function sound(){hush();const id=G().song,x=aud=new Audio(url());x.ontimeupdate=()=>{if(aud!==x)return;const n=Math.min(len(),x.duration||30),e=document.getElementById('lc');if(e)e.textContent=Math.max(0,Math.ceil(n-x.currentTime));if(len()<30&&x.currentTime>=len())heard(id)};x.onplay=x.onpause=lab;x.onended=()=>{if(aud===x)heard(id)};const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){act.back();g.left=null}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
 const act={
- play(){G().bad=null;G().full=false;act.go();sound()},snd(){if(!aud||aud.ended)sound();else aud.paused?aud.play():aud.pause()},peek(){G().peek=!G().peek},
+ play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(!aud||aud.ended)sound();else aud.paused?aud.play():aud.pause()},peek(){G().peek=!G().peek},
  add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n'})},
  del(i){S.cfg.teams.splice(+i,1)},
  cat(k){const c=S.cfg.cats,i=c.indexOf(k);i<0?c.push(k):c.splice(i,1)},
  all(){S.cfg.cats=CATS.map(c=>c[0])},none(){S.cfg.cats=[]},
  take(){load(offer);offer=null;hist=[];viewT=null},keep(){offer=null},
- goal(v){S.cfg.goal=+v},secs(v){S.cfg.secs=+v},mode(v){S.cfg.mode=v;const g=G();if(S.view==='play'&&g?.phase==='listen')g.full=v==='full'},wide(v){S.cfg.wide=v==='1';viewT=null},years(v){const[a,b]=v.split('-').map(Number);S.cfg.y0=a;S.cfg.y1=b},len(v){S.cfg.len=+v},rnd(v){S.cfg.rnd=v==='1'},calm(){risk='';lostSave=true},here(v){S.cfg.here=v==='1';if(v!=='1')hush();if(S.view==='play'&&S.cfg.here)G().full=false},by(){S.cfg.by=!S.cfg.by},
+ goal(v){S.cfg.goal=+v},secs(v){S.cfg.secs=+v},mode(v){S.cfg.mode=v;const g=G();if(S.view==='play'&&g?.phase==='listen')g.full=v==='full'},wide(v){S.cfg.wide=v==='1';viewT=null},len(v){S.cfg.len=+v},calm(){risk='';lostSave=true},here(v){S.cfg.here=v==='1';if(v!=='1'){hush();if(G())G().wait=false}if(S.view==='play'&&S.cfg.here)G().full=false},
  start(){start();if(WEB)navigator.storage?.persist?.().catch(()=>{});scrollTo(0,0)},setup(){hush();S.view='setup';S.g=null;hist=[]},
- go(){snap();G().phase='place';if(G().full)G().seen=G().song;if(S.cfg.secs&&G().left!==0)G().end=Date.now()+leftMs()},
- back(){const g=G();g.left=S.cfg.secs?leftMs():null;g.end=null;g.phase='listen'},
+ go(){snap();G().phase='place';G().wait=false;if(G().full)G().seen=G().song;if(S.cfg.secs&&G().left!==0)G().end=Date.now()+leftMs()},
+ back(){const g=G();g.wait=false;g.left=S.cfg.secs?leftMs():null;g.end=null;g.phase='listen'},
  pause(){const g=G();if(g.end){g.left=leftMs();g.end=null}else g.end=Date.now()+leftMs()},
  swap(){const g=G();g.full=!g.full},
  skip(){snap();cur().f--;newSong()},
@@ -492,9 +496,9 @@ const act={
 /* si se compra una carta con el disco ya colocado, el hueco elegido se desplaza con ella */
 function fitsShift(t,y,pos){let k=t.c.findIndex(c=>byId[c].y>y);if(k<0)k=t.c.length;return{at:k,pos:k<pos?pos+1:pos}}
 const RULES=`<h2>Cómo se juega</h2><p>Gana quien antes reúna las cartas acordadas, bien ordenadas por año. Empezáis con una carta cada uno y arranca quien tenga la más antigua.</p>
-<h3>Cada turno</h3><ul><li>El equipo siguiente escanea el QR con un móvil y pone la canción. Cuando suene, tocad el botón del tiempo.</li><li>Quien juega arrastra el disco al hueco donde cree que va, o toca el + de ese hueco: antes, después o entre dos años.</li><li>Al confirmar, dice en voz alta título, artista y año.</li><li>Los demás deciden si roban.</li><li>Se descubre la canción. Si está bien colocada, la carta es vuestra. Si dos cartas son del mismo año, vale a ambos lados.</li></ul>
+<h3>Cada turno</h3><ul><li>Se pone la canción con el botón del juego o, si jugáis con QR, la pone el equipo siguiente con un móvil. Luego tenéis un tiempo para responder.</li><li>Quien juega arrastra el disco al hueco donde cree que va, o toca el + de ese hueco: antes, después o entre dos años.</li><li>Al confirmar, dice en voz alta título, artista y año.</li><li>Los demás deciden si roban.</li><li>Se descubre la canción. Si está bien colocada, la carta es vuestra. Si dos cartas son del mismo año, vale a ambos lados.</li></ul>
 <h3>Robar</h3><ul><li>Se roba cuando otro equipo ya ha confirmado su posición y antes de descubrir la canción.</li><li>Si creéis que se equivoca, gastad una ficha y marcad en su línea el hueco correcto.</li><li>Si su posición era mala y la vuestra buena, os lleváis la carta a vuestra línea.</li><li>Si su posición era buena, la carta es suya. En el nivel Fácil la ficha se gasta aunque acertéis. En Pro y Experto la recuperáis si el robo sale bien.</li></ul>
-<h3>Fichas</h3><ul><li>Ganáis una si en vuestro turno decís título y artista, aunque coloquéis mal el disco. El máximo es cinco.</li><li>Con el ajuste de año exacto, clavarlo da otra ficha.</li><li>Una ficha sirve para cambiar de canción en vuestro turno, o para intentar robar en el de otro.</li><li>Tres fichas se cambian por una carta que entra directa en vuestra línea.</li></ul>
+<h3>Fichas</h3><ul><li>Ganáis una si en vuestro turno decís título y artista, aunque coloquéis mal el disco. El máximo es cinco.</li><li>Una ficha sirve para cambiar de canción en vuestro turno, o para intentar robar en el de otro.</li><li>Tres fichas se cambian por una carta que entra directa en vuestra línea.</li></ul>
 <h3>Niveles</h3><ul><li>Fácil: basta con colocar bien. Empieza con dos fichas.</li><li>Pro: también título y artista. Cinco fichas, sin ganar más.</li><li>Experto: también el año exacto. Tres fichas, sin ganar más.</li></ul>
 <h3>El año</h3><p>Cuenta el año en que se publicó por primera vez la versión que suena, en single o en disco. No vale el de una remasterización ni el que muestre Spotify.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>`;
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -525,7 +529,7 @@ app.addEventListener('click',e=>{if(e.target.closest('[data-open]')){G().open=G(
 app.addEventListener('change',e=>{if(e.target.dataset.yr!==undefined)commit()});
 app.addEventListener('input',e=>{const d=e.target.dataset;
   if(d.yr!==undefined){const c=S.cfg,v=+e.target.value;let[a,b]=span();if(d.yr==='0')a=Math.min(v,b-5);else b=Math.max(v,a+5);e.target.value=d.yr==='0'?a:b;c.y0=a;c.y1=b;
-    document.getElementById('yt').textContent=yearText();document.getElementById('yb').style.cssText=yearBar();for(const x of app.querySelectorAll('[data-total]'))x.textContent=total();return}
+    document.getElementById('yt').textContent=yearText();document.getElementById('yb').style.cssText=yearBar();for(const x of app.querySelectorAll('[data-total]'))x.textContent=total();app.querySelector('[data-n]').textContent=plural(pool().length,'canción','canciones');return}
   if(d.tn!==undefined)S.cfg.teams[d.tn].n=e.target.value;else if(d.tl!==undefined)S.cfg.teams[d.tl].l=e.target.value;else return;save()});
 
 /* ---------- arrastrar ---------- */
@@ -540,7 +544,7 @@ function loop(){if(!drag)return;const t=document.getElementById('track');if(t){c
   if(innerHeight-drag.y<60)scrollBy(0,8);else if(drag.y<50)scrollBy(0,-8)}requestAnimationFrame(loop)}
 addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)move(e)});
 function drop(e,ok){if(!drag||e.pointerId!==drag.id)return;const g=ok?near(e.clientX,e.clientY):null;drag.gh.remove();drag.d.style.opacity='';drag=null;hot(null);
-  if(g&&G()?.phase==='place'&&+g.dataset.gap!==G().pos){act.gap(g.dataset.gap);beep(330,.1);commit()}}
+  if(g&&G()?.phase==='place'&&+g.dataset.gap!==G().pos){act.gap(g.dataset.gap);beep(330,.1);commit()}if(late){late=false;commit()}}
 addEventListener('pointerup',e=>drop(e,true));addEventListener('pointercancel',e=>drop(e,false));
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 
