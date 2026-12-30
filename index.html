@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#c5261d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Gramola"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><script>window.GRAMOLA_WEB=1</script>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1f0f0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Gramola"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><script>window.GRAMOLA_WEB=1</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Gramola</title>
 <meta name="claude:search" content="Juego musical de mesa para jugar en familia en iPad o móvil. Cada equipo escucha una canción con un código QR y arrastra el disco a su línea temporal para ordenarla por año. Se ven los tableros de todos los equipos a la vez. Con cronómetro, fichas, robos, nueve categorías, años a elegir y glosario de canciones con su año. Estilo de gramola roja y amarilla. Similar a un juego de cartas de ordenar canciones por fecha.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{--red:#c5261d;--deep:#9c1812;--ink:#2b0d0a;--paper:#fff4df;--yel:#ffc62f;--teal:#0d6a69;--ok:#1d7a46}
+:root{--red:#c5261d;--deep:#3b1a16;--bg:#1f0f0d;--wine:#7d1812;--ink:#2b0d0a;--paper:#fff4df;--yel:#ffc62f;--teal:#0d6a69;--ok:#1d7a46}
 *{box-sizing:border-box;min-width:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(110% 75% at 50% -10%,#64160f,#1f0f0d 72%)}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;background:var(--red);color:var(--ink);font:600 16px/1.45 Figtree,system-ui,sans-serif;color-scheme:light;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:600 16px/1.45 Figtree,system-ui,sans-serif;color-scheme:light;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--paper);color:var(--ink);cursor:pointer;font-weight:800;touch-action:manipulation}
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header :focus-visible,.hero :focus-visible,.intro :focus-visible,.board :focus-visible,.score :focus-visible{outline-color:var(--paper)}
 .big{background:var(--yel);font-size:18px;min-height:54px;padding:10px 24px}
 .dark{background:var(--ink);color:var(--paper)}
 .line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
@@ -24,15 +26,23 @@ a{color:inherit}
 #app{max-width:1240px;margin:auto;min-height:100dvh;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
 header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--paper)}
 header h2{font-size:22px;margin-right:auto}
-header button{color:var(--paper);background:var(--deep);padding:6px 14px}
+header button{color:var(--paper);background:var(--wine);padding:6px 14px}
 /* inicio */
 .setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;padding-top:8px}
 .hero{color:var(--paper);display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(16px + env(safe-area-inset-top));height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .hero .acts{display:grid;gap:10px;margin-top:auto}.hero .acts .line{background:var(--paper);color:var(--ink)}.hero .acts .note{color:var(--paper);margin:0}
 .hero h1{font-size:clamp(34px,5.4vw,64px)}
 .hero svg{width:100%;max-width:400px;display:block;flex:0 1 auto;min-height:0}
-.sheet{background:var(--paper);border-radius:20px;padding:22px;display:grid;gap:20px}
-.sheet h3{font-size:19px;margin-bottom:10px}
+.sheet{display:grid;gap:16px}.sheet>.note{color:var(--paper)}
+.sheet section{background:var(--paper);border-radius:18px;padding:0 20px 18px;overflow:hidden}
+.sheet h3{font-size:20px;margin:0 -20px 16px;padding:13px 20px;background:var(--wine);color:var(--paper);border-bottom:4px solid var(--yel)}
+.sheet h4{margin:18px 0 8px;font-size:16px;font-weight:800}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kinds button{min-height:64px;font:400 19px/1.15 "Bowlby One";background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:10px}.kinds small{display:block;font:600 14px/1.3 Figtree,system-ui,sans-serif;margin-top:4px}
+.kinds button[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
+.fs{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:none;color:var(--paper);box-shadow:inset 0 0 0 2px var(--yel);min-height:50px;font-size:17px;padding:8px 20px}
+.tag{color:var(--yel);font:400 clamp(17px,2vw,23px)/1.1 "Bowlby One";margin-top:8px}
+/* frase del resultado, como un rótulo de la tele */
+.quip{justify-self:center;background:var(--ink);color:var(--yel);font:400 clamp(17px,2.5vw,23px)/1.25 "Bowlby One";padding:10px 20px;border-radius:8px;text-align:center;text-wrap:balance;border-left:8px solid var(--red)}.pop .quip{grid-column:1/-1}.pop .in .quip,.stage .quip.in{animation:rot .5s .55s both cubic-bezier(.2,1.2,.4,1)}@keyframes rot{from{transform:translateX(-60px);opacity:0}}
 .team{display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;margin-bottom:8px}
 input,select{height:46px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:0 12px;width:100%;font-size:16px}
 .x{padding:0;background:none;font-size:22px}
@@ -84,14 +94,14 @@ background:radial-gradient(circle,var(--paper) 0 3.5%,var(--yel) 4% 33%,transpar
 .glos{list-style:none;padding:0!important;margin:12px 0 0!important}.glos li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid #2b0d0a30;align-items:center}
 .glos b{font-weight:800}.glos small{display:block;font-size:14px}.glos a{padding:10px 0 10px 8px;font-size:14px}
 /* línea temporal */
-.board{background:var(--deep);border-radius:20px;padding:12px 0 14px;color:var(--paper)}
+.board{background:var(--deep);box-shadow:inset 0 3px 0 var(--red);border-radius:20px;padding:12px 0 14px;color:var(--paper)}
 .board>p{padding:0 18px 8px;align-items:center;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .track{display:flex;align-items:stretch;overflow-x:auto;padding:4px 18px;min-height:172px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .track::before,.track::after{content:"";margin:auto}
 .track .sleeve{flex:0 0 132px;height:164px}
 .gap{flex:0 0 52px;margin:0 5px;height:164px;padding:0;background:none;color:var(--paper);border:3px dashed #ffffff70;border-radius:12px;font-size:24px;display:grid;place-items:center;transition:flex-basis .15s}
 .gap.hot{background:var(--yel);color:var(--ink);border-color:var(--yel);flex-basis:96px}
-.gap.set{flex-basis:132px;border:0;background:#2b0d0a66;opacity:1}
+.gap.set{flex-basis:132px;border:0;background:#00000047;opacity:1}
 .gap.set .disc{width:112px;height:112px;touch-action:none}
 .gap.set .disc::after{font-size:26px}
 .gap.st{flex-basis:104px;border:0;background:var(--yel);color:var(--ink);font-size:14px;line-height:1.2;padding:6px;opacity:1}
@@ -117,7 +127,7 @@ a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;
 .wide .stage p{font-size:15px!important}.wide .stage .big{font-size:16px;padding:8px 16px}
 .wide header{flex-wrap:nowrap;gap:6px}.wide header h2{font-size:18px;white-space:nowrap}.wide header button{padding:4px 10px;font-size:14px}
 .wide .board.mini{flex:0 0 auto;padding-bottom:4px}
-.wide .board{flex:1 1 0;min-height:160px;display:flex;flex-direction:column;padding:10px 0;max-height:580px}.wide .board.on{box-shadow:inset 0 0 0 4px var(--yel)}
+.wide .board{flex:1 1 0;min-height:160px;display:flex;flex-direction:column;padding:10px 0;max-height:580px}.wide .board.on{background:#5a1a14;box-shadow:inset 0 0 0 4px var(--yel)}
 .wide .track{flex:1;min-height:78px;container-type:size}.wide .track .sleeve{flex:1 1 0;min-width:82px;max-width:180px;height:auto;max-height:230px;padding:9px}.wide .track .sleeve b{font-size:clamp(21px,2vw,30px)}
 .wide .many .sleeve{min-width:70px;padding:6px}.wide .many .sleeve b{font-size:20px}.wide .many .sleeve span{font-size:12px}
 .wide .many .sleeve{min-width:72px}
@@ -131,7 +141,7 @@ a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;
 .wide .duo .sleeve{flex:0 1 92px;min-width:82px;margin:0 3px;height:auto;min-height:84px;max-height:150px;padding:7px!important}.wide .duo .sleeve b{font-size:21px}.wide .duo .sleeve span{font-size:12px;-webkit-line-clamp:2}.wide .duo .sleeve em{font-size:12px;-webkit-line-clamp:1}
 .wide .duo .gap{height:auto;min-height:84px;max-height:150px}.wide .duo .gap.set .disc{width:80px;height:80px}}
 /* resultado, en una ventana por encima */
-.pop{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:12px;background:#2b0d0ab8;overflow:hidden}
+.pop{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:12px;background:#120706cc;overflow:hidden}
 .pop .card{background:var(--paper);border-radius:24px;width:min(720px,100%);max-height:calc(100dvh - 24px);overflow:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;padding:0 24px 22px;align-items:center;position:relative;z-index:1}
 .pop h2{grid-column:1/-1;margin:0 -24px 4px;padding:18px 24px;text-align:center;font-size:clamp(28px,5vw,46px);color:#fff;background:var(--ok)}
 .pop .no h2{background:var(--red)}.pop .st h2{background:var(--yel);color:var(--ink)}
@@ -146,12 +156,12 @@ a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;
 @keyframes fall{to{transform:translate(var(--x),110dvh) rotate(var(--r))}}
 @media(max-width:560px){.pop .card{padding:0 16px 16px;gap:12px 14px}.pop h2{margin:0 -16px 2px;padding:14px}.cov{width:132px}.pop .sleeve.huge{width:132px;padding:11px}.pop .sleeve.huge b{font-size:36px}.pop .sleeve.huge span{font-size:15px}.pop .sleeve.huge em{font-size:13px}.pop .txt{grid-column:1/-1;gap:10px}.pop .card{grid-template-columns:minmax(0,1fr)}.pop .sleeve{justify-self:center}}
 .tok,.lead{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px;font-weight:800;font-size:15px;white-space:nowrap}
-.tok{background:#2b0d0a99;color:var(--paper)}.tok.zero{opacity:.75}.lead{background:var(--teal);color:#fff;font-size:13px}.cnt{font-size:15px;white-space:nowrap}.cnt b{font:400 20px/1 "Bowlby One"}
+.tok{background:#00000059;color:var(--paper)}.tok.zero{opacity:.75}.lead{background:var(--teal);color:#fff;font-size:13px}.cnt{font-size:15px;white-space:nowrap}.cnt b{font:400 20px/1 "Bowlby One"}
 @media(max-width:899px){.tok u+u{display:none}}
 .score .on .tok{background:#2b0d0a1f;color:var(--ink)}.score .tok{padding:2px 9px;font-size:13px}.board>p>.row{gap:6px 12px}.board>p>b{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap}
 .now-t{width:100%;border-collapse:collapse;font-weight:600}.now-t th{text-align:left;font-size:13px;font-weight:600;padding:4px 8px 4px 0}.now-t td{padding:7px 8px 7px 0;border-top:1px solid #2b0d0a30}
 .key{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px 14px;align-items:center;margin-top:8px}.key>span{display:grid;place-items:center}.key p b{font-weight:800}
-.key .disc{width:46px;height:46px;cursor:default}.key .disc::after{font-size:15px}.key .hole{width:30px;height:46px;border:3px dashed var(--ink);border-radius:9px;display:grid;place-items:center}.key .turn{width:52px;height:34px;border-radius:9px;background:var(--deep);box-shadow:inset 0 0 0 4px var(--yel)}.key .mini-c{width:46px;height:46px;border-radius:8px;background:#0d6a69;color:#fff;font:400 13px/1 "Bowlby One";padding:7px 5px}.key .dots u{width:22px;height:22px}
+.key .disc{width:46px;height:46px;cursor:default}.key .disc::after{font-size:15px}.key .hole{width:30px;height:46px;border:3px dashed var(--ink);border-radius:9px;display:grid;place-items:center}.key .turn{width:52px;height:34px;border-radius:9px;background:#5a1a14;box-shadow:inset 0 0 0 4px var(--yel)}.key .mini-c{width:46px;height:46px;border-radius:8px;background:#0d6a69;color:#fff;font:400 13px/1 "Bowlby One";padding:7px 5px}.key .dots u{width:22px;height:22px}
 .lv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:14px}.lv dt{font-weight:800}.lv dd{margin:0;font-weight:400}
 .years{position:relative;height:44px;margin:4px 14px 0}.years::before,.years i{content:"";position:absolute;top:18px;height:8px;border-radius:4px}.years::before{left:-14px;right:-14px;background:#ecd9b8}.years i{background:var(--teal)}
 .years input{position:absolute;left:-14px;width:calc(100% + 28px);height:44px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
@@ -171,7 +181,7 @@ dialog.alert{width:100%;max-width:none;margin:auto 0 0;border-radius:28px 28px 0
 dialog.alert>div{max-width:640px;margin:auto;display:grid;gap:14px}dialog.alert h2{font-size:clamp(28px,5vw,42px);margin:0}dialog.alert p,dialog.alert li{font-size:18px;font-weight:600}dialog.alert .warn{width:64px;height:64px}dialog.alert .row{margin-top:8px}dialog.alert .line{background:none}
 @keyframes up{from{transform:translateY(100%)}}.menu button{text-align:left}.menu .note{margin:0}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:24px;max-width:620px;width:calc(100% - 32px);max-height:86dvh;overflow:auto}
-dialog::backdrop{background:#2b0d0acc}
+dialog::backdrop{background:#120706d9}
 dialog h2{font-size:28px;margin-bottom:12px}dialog h3{font-size:17px;margin:16px 0 4px}
 dialog p,dialog li{font-weight:400}dialog .row{margin-top:20px}
 dialog ul{margin:0;padding-left:20px}
@@ -180,7 +190,7 @@ dialog ul{margin:0;padding-left:20px}
 @media(max-width:640px){
 .stage{grid-template-columns:minmax(0,1fr);justify-items:center;padding:16px;gap:14px;text-align:center}.stage .txt{justify-items:center}.stage .row{justify-content:center}
 .stage .disc{width:150px;height:150px}.sleeve.huge{width:190px;padding:14px}.sleeve.huge b{font-size:46px}.sleeve.huge span{font-size:17px}
-.sheet{padding:16px}.team{grid-template-columns:minmax(0,1fr) 112px 44px}header{flex-wrap:nowrap;gap:6px}header h2{font-size:18px;white-space:nowrap}header button{padding:6px 11px}.score i{font-size:19px}.stage{min-height:0}.score button{flex-basis:132px}.clock{font-size:48px}}
+.sheet section{padding:0 14px 16px}.sheet h3{margin:0 -14px 14px;padding:12px 14px}.team{grid-template-columns:minmax(0,1fr) 112px 44px}header{flex-wrap:nowrap;gap:6px}header h2{font-size:18px;white-space:nowrap}header button{padding:6px 11px}.score i{font-size:19px}.stage{min-height:0}.score button{flex-basis:132px}.clock{font-size:48px}}
 @media(prefers-reduced-motion:reduce){.pop>i{display:none}*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app"></main>
@@ -189,13 +199,14 @@ dialog ul{margin:0;padding-left:20px}
 <script>
 {
 const app=document.getElementById('app'),dlg=document.getElementById('dlg'),KEY='gramola1';
-const CATS=[['esp','Pop y rock español'],['indie','Indie español'],['clasicos','Clásicos españoles'],['rock','Rock internacional'],['pop','Pop internacional'],['disco','Disco y baile'],['latino','Latino'],['actual','Éxitos recientes'],['navidad','Navidad']];
+const CATS=[['esp','Pop y rock español'],['indie','Indie español'],['clasicos','Clásicos españoles'],['rock','Rock internacional'],['pop','Pop internacional'],['disco','Disco y baile'],['latino','Latino'],['actual','Éxitos recientes'],['navidad','Navidad'],['disney','Disney'],['dibujos','Dibujos y animación'],['cine','Películas'],['series','Series'],['score','Sin letra']];
+const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD?'songs':'bso'])),KINDS=['songs','bso'],LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],ofKind=k=>CATS.filter(c=>KIND[c[0]]===k);
 const LV={n:'Fácil',p:'Pro',e:'Experto'},LVT={n:2,p:5,e:3},MAX=5;
 const DEC={3:'#5b4636',4:'#5b4636',5:'#7a4a12',6:'#b0480c',7:'#8a5a00',8:'#a81f6a',9:'#3d3aa8',0:'#0d6a69',1:'#1d6fa5',2:'#1d7a46'};
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
-const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:WEB?30:60,mode:'clip',v2:1,v3:1,v4:1,here:WEB},used:[],g:null});
+const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:WEB?30:60,mode:'clip',v2:1,v3:1,v4:1,v5:1,kind:'songs',lang:'all',here:WEB},used:[],g:null});
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
 const load=d=>{if(valid(d)){S=d;mend()}};
@@ -203,6 +214,7 @@ const load=d=>{if(valid(d)){S=d;mend()}};
 function mend(){const g=S.g,k=S.cfg;
   if(!k.v2){k.v2=1;if(CATS.every(c=>c[0]==='indie'||k.cats.includes(c[0])))k.cats.push('indie')}
   if(!k.v4&&S.view!=='play'){k.v4=1;delete k.by;delete k.rnd;k.cats=CATS.map(c=>c[0]);if(WEB)k.secs=30}
+  if(!k.v5){k.v5=1;k.kind='songs';k.lang='all';k.cats.push(...ofKind('bso').map(c=>c[0]))}
   S.used=S.used.filter(i=>byId[i]);if(!g)return;
   let ch=false;g.deck=g.deck.filter(i=>byId[i]);
   for(const t of g.teams){const c=t.c.filter(i=>byId[i]);const o=[...c].sort((a,b)=>byId[a].y-byId[b].y);if(o.join()!==t.c.join())ch=true;t.c=o}
@@ -235,11 +247,13 @@ const cards=t=>t.c.map(i=>byId[i]);
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* ---------- reglas ---------- */
-const Y0=1945,Y1=2025,span=()=>[S.cfg.y0??Y0,S.cfg.y1??Y1],inYears=s=>{const[a,b]=span();return s.y>=a&&s.y<=b};
-function pool(){return SONGS.filter(s=>S.cfg.cats.includes(s.c)&&inYears(s))}
+const Y0=1945,Y1=2025,span=()=>[S.cfg.y0??Y0,S.cfg.y1??Y1];
+/* 1945 es el tope de abajo: incluye también lo anterior. Lo que no tiene letra vale para cualquier idioma */
+const okYear=(s,k)=>((k.y0??Y0)===Y0||s.y>=k.y0)&&s.y<=(k.y1??Y1),okLang=(s,k)=>!k.lang||k.lang==='all'||s.l==='x'||s.l===k.lang,suits=(s,k)=>KIND[s.c]===k.kind&&k.cats.includes(s.c)&&okYear(s,k)&&okLang(s,k);
+function pool(){return SONGS.filter(s=>suits(s,S.cfg))}
 const few=()=>pool().length<S.cfg.teams.length*S.cfg.goal+10;
-const total=()=>{const p=pool().length;return p===SONGS.length?`Las ${p} canciones en juego`:`${p} de ${SONGS.length} canciones en juego`};
-const yearText=()=>{const[a,b]=span();return a===Y0&&b===Y1?'Todos los años':`De ${a} a ${b}`};
+const total=()=>{const p=pool().length,n=SONGS.filter(s=>KIND[s.c]===S.cfg.kind).length;return p===n?`Las ${p} canciones en juego`:`${p} de ${n} canciones en juego`};
+const yearText=()=>{const[a,b]=span();return a===Y0?b===Y1?'Todos los años':`Hasta ${b}`:`De ${a} a ${b}`};
 const yearBar=()=>{const[a,b]=span(),q=v=>(v-Y0)/(Y1-Y0)*100;return `left:${q(a)}%;right:${100-q(b)}%`};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(){const g=G();const i=g.deck.pop();if(i&&!S.used.includes(i))S.used.push(i);return i}
@@ -259,23 +273,61 @@ function newSong(){hush();const g=G();g.peek=false;g.wait=false;g.song=draw();g.
   if(!g.song)finish()}
 const canSteal=k=>{const g=G(),t=g.teams[k];return k!==g.turn&&t.f>0&&!(t===dj()&&g.seen===g.song)};
 function finish(){hush();const g=G();const m=Math.max(...g.teams.map(t=>t.c.length));g.win=g.teams.map((t,k)=>k).filter(k=>g.teams[k].c.length===m);g.lost=coop()&&m<S.cfg.goal;S.view='end'}
-function named(l,m){return l==='n'||(m.t&&m.a&&(l==='p'||m.y))}
+/* lo que hay que decir: en bandas sonoras, la película o serie en vez del artista; si no tiene letra, basta con eso */
+const isB=s=>KIND[s.c]==='bso',ASK=(l,s)=>[...(s.c==='score'?[]:['t']),'a',...(l==='e'?['y']:[])],WHO=b=>b?'película o serie':'artista';
+const join=L=>L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
+const NAMED=(l,s=song())=>join(ASK(l,s).map(k=>k==='t'?'título':k==='a'?WHO(isB(s)):'año'));
+const TA=()=>'título y '+WHO(S.cfg.kind==='bso');
+function named(l,m){return l==='n'||ASK(l,song()).every(k=>m[k])}
 function outcome(){
   const g=G(),y=song().y,ok=fits(cur(),g.pos,y),r={ok,win:null,tok:0,lines:[]},a=cur();
   if(ok&&named(coop()?a.l:a.l,g.m))r.win=g.turn;
   if(!ok){const s=g.st.find(s=>fits(a,s.pos,y));if(s){r.st=s;if(named(g.teams[s.t].l,g.m2||{}))r.win=s.t}}
-  if(!coop()&&a.l==='n'){if(g.m.t&&g.m.a)r.tok++;r.tok=Math.min(r.tok,Math.max(0,MAX-a.f))}
+  if(!coop()&&a.l==='n'){if(ASK('p',song()).every(k=>g.m[k]))r.tok++;r.tok=Math.min(r.tok,Math.max(0,MAX-a.f))}
   if(coop()&&r.win===null)r.tok=-1;
-  r.lines.push(r.win===g.turn?'La carta es para '+a.n+'.':r.win!==null?'Carta robada: es para '+g.teams[r.win].n+'.':ok?'Bien colocada, pero falta acertar '+(a.l==='e'?'título, artista y año':'título y artista')+'.':'La carta se descarta.');
+  r.lines.push(r.win===g.turn?'La carta es para '+a.n+'.':r.win!==null?'Carta robada: es para '+g.teams[r.win].n+'.':ok?'Bien colocada, pero falta acertar '+NAMED(a.l)+'.':'La carta se descarta.');
   if(r.st&&r.win===r.st.t&&g.teams[r.win].l!=='n'){r.back=true;r.lines.push('Recupera la ficha del robo.')}
   if(r.tok>0)r.lines.push('Más '+plural(r.tok,'ficha','fichas')+' para '+a.n+'.');
   if(r.tok<0)r.lines.push('Perdéis una ficha.');
-  for(const s of g.st)if(r.win!==s.t)r.lines.push(g.teams[s.t].n+' pierde la ficha del robo: '+(ok?'la carta estaba bien puesta':r.st===s?'le faltaba decir '+(g.teams[s.t].l==='e'?'título, artista y año':'título y artista'):'ese hueco tampoco era')+'.');
+  for(const s of g.st)if(r.win!==s.t)r.lines.push(g.teams[s.t].n+' pierde la ficha del robo: '+(ok?'la carta estaba bien puesta':r.st===s?'le faltaba decir '+NAMED(g.teams[s.t].l):'ese hueco tampoco era')+'.');
   return r}
-function apply(){const g=G(),r=outcome();cur().f+=r.tok;if(r.back)g.teams[r.win].f++;if(r.win!==null)insert(g.teams[r.win],g.song);
+function apply(){const g=G(),r=outcome();cur().r=runs(cur(),r.ok);cur().f+=r.tok;if(r.back)g.teams[r.win].f++;if(r.win!==null)insert(g.teams[r.win],g.song);
   if(r.win!==null&&g.teams[r.win].c.length>=S.cfg.goal){finish();g.win=[r.win];g.lost=false;return}
   if(coop()&&cur().f<=0){finish();g.lost=true;return}
   g.turn=(g.turn+1)%g.teams.length;g.round++;newSong()}
+
+/* ---------- frases del resultado ---------- */
+const runs=(t,ok)=>ok?Math.max(0,t.r||0)+1:Math.min(0,t.r||0)-1;
+const QUIPS={
+ok:['Esto no es suerte. Bueno, un poco.','Shazam os tiene miedo.','Alguien ha escuchado mucha radio.','Clavada. Que suenen las panderetas.','Se nota quién ponía la música en el coche.','Esa la habéis bailado. Confesad.','Vuestro tocadiscos está orgulloso.','Con esa oreja, a Eurovisión.','Y sin despeinaros.','Oído fino, fino.','Un polvorón para este equipo.','Hoy no habéis decepcionado a nadie.','Guardad esa neurona, que vale oro.','El DJ os guiña un ojo.','¿Seguro que no trabajáis en la radio?'],
+run:['¡Sois una enciclopedia de la música!','¡Sois unos cierrabares!','¿Alguien puede pararlos?','Esto ya es abusar.','Que les revisen los bolsillos.','Camino del disco de oro.','Dejad algo para los demás.','Racha de superventas.'],
+fine:['Precisión de relojero suizo.','Ahí no cabía ni un single.','Eso es hilar fino.','Cirugía musical.','Aparcado a la primera, y sin sensores.'],
+old:['Esa sonaba en blanco y negro.','La abuela aplaude desde el sofá.','Habéis desempolvado el vinilo.','Memoria de tocadiscos.','Eso no se aprende: se hereda.'],
+now:['Estáis a la última. Quién lo diría.','Los jóvenes de la mesa, satisfechos.','Alguien aquí tiene TikTok.','Modernos, pero con criterio.'],
+film:['¡Y el Óscar es para vosotros!','Os quedáis hasta los créditos, ¿eh?','Palomitas gratis para este equipo.','Sofá, manta y sabiduría.','Tantas tardes de tele han servido de algo.','Guion, dirección y oído: vosotros.'],
+last:['Una más y a casa.','Huele a victoria. O a turrón.','Id preparando el discurso.','A una carta de ser insoportables.'],
+no:['Sonaba convincente. No lo era.','Con mucha seguridad, eso sí.','La intención era buena.','Culpad a quien lo dijo más alto.','En vuestra cabeza sonaba mejor.','El DJ está llorando.','Nadie ha visto nada. Siguiente.','Lo importante es participar, dicen.','La próxima, con menos debate.','Hasta el turrón lo sabía.','Eso ha dolido hasta en el vinilo.','Disco rayado.','Se os ha ido el compás.','Echadle la culpa al altavoz.'],
+near:['Casi. Pero casi no da cartas.','Os ha faltado un verano.','¡Al palo!','Por los pelos. Y con laca.','Tan cerca que da rabia.'],
+far:['¿En qué década vivís?','Os habéis saltado varias modas.','Ni el DeLorean llega tan lejos.','La máquina del tiempo pide revisión.','Del casete al móvil, sin parar.'],
+cold:['Que alguien les dé un abrazo.','Tranquilos: solo puede mejorar.','¿Probamos con el parchís?','Quitaos el turrón de los oídos.','Mañana será otro día.'],
+steal:['Con guante blanco.','Ladrones, pero con oído.','En familia esto no se hace. O sí.','Carterista musical en la sala.','Hoy alguien duerme en el sofá.','Gracias por el regalo.','Se lo han llevado con envoltorio y todo.'],
+caught:['El atraco ha salido mal.','Los ladrones, a casa con las manos vacías.','Ficha perdida. Dignidad, también.','Quisieron robar y les robaron.'],
+win:['Ya podéis estar insoportables hasta Reyes.','Sois la banda sonora de esta casa.','¡Enciclopedia de la música, edición de lujo!','Hoy friegan los demás.','Disco de platino para vosotros.','¡Los cierrabares se llevan el bote!','Os deben una ronda.','Que les pongan un busto en el salón.'],
+wide:['No ha sido una partida: ha sido un concierto.','Los demás, ¿seguro que jugaban?','Goleada con banda sonora.'],
+tight:['Por un compás. Se pide revancha.','Final de infarto. Traed agua.','Aquí nadie ha respirado en diez minutos.'],
+tie:['Esto se desempata en el karaoke.','Todos contentos. O ninguno.'],
+lose:['La gramola os ha ganado. Echadle otra moneda.','Se acabó el saldo. ¿Otra y os vengáis?']};
+const said=[]; /* las últimas, para no repetir */
+const say=k=>{const L=QUIPS[k].filter(x=>!said.includes(x)),x=(L.length?L:QUIPS[k])[Math.floor(Math.random()*(L.length||QUIPS[k].length))];said.push(x);if(said.length>30)said.shift();return x};
+/* primero el caso más llamativo, aunque no siempre, para que haya variedad */
+const choose=(L,base)=>{for(const[on,k,p]of L)if(on&&Math.random()<p)return k;return base};
+function quip(kind){const g=G(),id=g.song+g.round+kind;if(g.q?.id===id)return g.q.x;
+  const a=cur(),s=song(),c=cards(a),lo=c[g.pos-1]?.y??-1e4,hi=c[g.pos]?.y??1e4,off=s.y<lo?lo-s.y:s.y-hi,n=runs(a,kind!=='no'&&kind!=='st'),r=outcome(),w=r.win===null?null:g.teams[r.win];
+  const k=kind==='st'?'steal':kind==='no'?choose([[n<=-3,'cold',.7],[off<=2,'near',.8],[off>=15,'far',.8]],'no')
+    :choose([[w&&w.c.length+1===S.cfg.goal-1,'last',.8],[g.st.length,'caught',.7],[n>=3,'run',.75],[hi-lo<=4,'fine',.8],[isB(s),'film',.5],[!isB(s)&&s.y<1970,'old',.5],[!isB(s)&&s.y>=2018,'now',.5]],'ok');
+  g.q={id,x:say(k)};return g.q.x}
+function finale(){const g=G();if(g.q?.id==='end')return g.q.x;const n=g.teams.map(t=>t.c.length).sort((a,b)=>b-a),d=n[0]-(n[1]??n[0]);
+  g.q={id:'end',x:say(g.lost?'lose':g.win.length>1?'tie':g.teams.length>1&&d>=5?'wide':g.teams.length>1&&d===1?'tight':'win')};return g.q.x}
 
 /* ---------- cronómetro ---------- */
 const running=()=>S.view==='play'&&G().phase==='place'&&G().end;
@@ -301,20 +353,24 @@ const chip=(a,on,t)=>btn(a,t,'chip',`aria-pressed="${!!on}"`);
 
 const secsUI=()=>`<div class="chips">${[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Sin límite']].map(([v,t])=>chip('secs:'+v,S.cfg.secs===v,t)).join('')}</div><p class="note">${S.cfg.secs?(WEB&&S.cfg.here?`Primero suenan los ${len()} segundos de canción. Al terminar, empieza a contar el tiempo para colocar la carta. Podéis colocarla antes si lo tenéis claro.`:'Es el tiempo para colocar la carta. Empieza cuando pulsáis «Ya suena», así que incluye lo que tardéis en escuchar.'):'Podéis pensarlo todo lo que queráis.'}</p>`;
 const ART=()=>`<svg viewBox="0 0 300 330" aria-hidden="true"><path d="M30 330V130a120 120 0 0 1 240 0v200z" fill="#ffc62f"/><path d="M48 330V134a102 102 0 0 1 204 0v196z" fill="#0d6a69"/><path d="M66 190v-54a84 84 0 0 1 168 0v54z" fill="#fff4df"/><circle cx="150" cy="136" r="62" fill="#2b0d0a"/><circle cx="150" cy="136" r="50" fill="none" stroke="#5a3a37" stroke-width="2"/><circle cx="150" cy="136" r="40" fill="none" stroke="#5a3a37" stroke-width="2"/><circle cx="150" cy="136" r="23" fill="#c5261d"/><circle cx="150" cy="136" r="4" fill="#fff4df"/><path d="M226 84l-10 60-28 14" fill="none" stroke="#c5261d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="200" width="168" height="30" rx="6" fill="#ffc62f"/>${[0,1,2,3,4,5].map(i=>`<rect x="${74+i*26}" y="207" width="20" height="16" rx="3" fill="${i%2?'#c5261d':'#fff4df'}"/>`).join('')}${[0,1,2,3,4,5,6].map(i=>`<rect x="${72+i*24}" y="244" width="12" height="72" rx="6" fill="#fff4df"/>`).join('')}</svg>`;
+const FSI='<svg viewBox="0 0 24 24" style="width:24px;height:24px;flex:none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const canFs=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches;
 let intro=WEB,back2=false; /* pantalla de inicio, solo fuera de Claude */
-function introView(){const g=S.view==='play'?G():null;return `<div class="intro">${ART()}<div><h1>La Gramola</h1><p class="sub" style="margin-top:10px;font-size:18px">Suena una canción. ¿Va antes o después de las que ya tenéis?</p><div class="go">
+function introView(){const g=S.view==='play'?G():null;return `<div class="intro">${ART()}<div><h1>La Gramola</h1><p class="tag sub">¿Antes o después?</p><p class="sub" style="margin-top:10px;font-size:18px">Suena una canción y la colocáis por su año entre las que ya tenéis.</p><div class="go">
 ${g?btn('resume',`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg><span>Seguir con la partida<small>${g.teams.map(t=>esc(t.n)+': '+plural(t.c.length,'carta','cartas')).join(', ')}</small></span>`,'big'):''}
 ${btn('fresh',`<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg><span>Nueva partida</span>`,g?'':'big')}
 ${btn('paste',`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM12 11v6M9.500 14.500L12 17l2.500-2.500"/></g></svg><span>Cargar una partida guardada<small>Con el enlace que guardasteis</small></span>`)}
 ${btn('rules','Cómo se juega','text')}</div>${navigator.standalone===false&&!risk?'<p class="note">Para no perder la partida en el iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.</p>':''}</div></div>`}
 function setup(){const c=S.cfg;return `
-<div class="setup"><div class="hero"><div><h1>La Gramola</h1><p style="margin-top:12px;font-size:18px">Suena una canción. ¿Va antes o después de las que ya tenéis? Ordenad vuestra colección de discos por año.</p></div>
-${ART()}<div class="acts">${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías o bajad las cartas para ganar.</p>':''}${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('home','Volver al inicio','line'):''}</div></div>
+<div class="setup"><div class="hero"><div><h1>La Gramola</h1><p class="tag">¿Antes o después?</p>${canFs()?btn('full',FSI+(fsOn()?'Salir de pantalla completa':'Pantalla completa'),'fs'):''}</div>
+${ART()}<div class="acts">${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías, cambiad el idioma o bajad las cartas para ganar.</p>':''}${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('home','Volver al inicio','line'):''}</div></div>
 <div class="sheet">
 <section><h3>Equipos</h3>${c.teams.map((t,i)=>`<div class="team"><input id="tn${i}" data-tn="${i}" maxlength="18" aria-label="Nombre del equipo ${i+1}" value="${esc(t.n)}"><select id="tl${i}" data-tl="${i}" aria-label="Nivel del equipo ${i+1}">${Object.entries(LV).map(([k,v])=>`<option value="${k}" ${t.l===k?'selected':''}>${v}</option>`).join('')}</select>${btn('del:'+i,'×','x',`aria-label="Quitar equipo ${i+1}" ${c.teams.length<2?'disabled':''}`)}</div>`).join('')}
 ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<p class="note">${c.teams.length===1?'Con un solo equipo jugáis en cooperativo: cinco fichas y perdéis una con cada fallo.':`Ganan todos igual: el primero que llegue a ${c.goal} cartas. El nivel cambia lo que hace falta para llevarse cada una. Cada equipo puede tener el suyo, así se iguala la partida.`}</p>
-<dl class="lv"><dt>Fácil</dt><dd>Basta con colocar bien la carta.${c.teams.length>1?' Empezáis con 2 fichas y ganáis otra cada vez que digáis título y artista.':''}</dd><dt>Pro</dt><dd>Hay que colocarla bien y decir título y artista${c.teams.length>1?', también para robar. Empezáis con 5 fichas y no se ganan más, pero la del robo vuelve si sale bien.':'.'}</dd><dt>Experto</dt><dd>Lo mismo que en Pro, y además el año exacto.${c.teams.length>1?' Empezáis con 3 fichas.':''}</dd></dl></section>
-<section><h3>Categorías</h3><div class="row" style="margin-bottom:12px">${btn('all','Marcar todas','line',c.cats.length===CATS.length?'disabled':'')}${btn('none','Quitar todas','line',c.cats.length?'':'disabled')}${btn('glos','Ver el glosario','line')}</div><div class="chips">${CATS.map(([k,v])=>chip('cat:'+k,c.cats.includes(k),v+' <small>'+SONGS.filter(s=>s.c===k&&inYears(s)).length+'</small>')).join('')}</div><p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">Solo suenan las categorías marcadas. Entre partidas no se repiten hasta agotarlas.</p></section>
+<dl class="lv"><dt>Fácil</dt><dd>Basta con colocar bien la carta.${c.teams.length>1?' Empezáis con 2 fichas y ganáis otra cada vez que digáis '+TA()+'.':''}</dd><dt>Pro</dt><dd>Hay que colocarla bien y decir ${TA()}${c.teams.length>1?', también para robar. Empezáis con 5 fichas y no se ganan más, pero la del robo vuelve si sale bien.':'.'}</dd><dt>Experto</dt><dd>Lo mismo que en Pro, y además el año exacto.${c.teams.length>1?' Empezáis con 3 fichas.':''}</dd></dl></section>
+<section><h3>Qué va a sonar</h3><div class="kinds">${[['songs','Canciones','Españolas, rock, pop, latino…'],['bso','Bandas sonoras','Disney, dibujos, cine y series']].map(([k,t,d])=>btn('kind:'+k,`${t}<small>${d}</small>`,'',`aria-pressed="${c.kind===k}"`)).join('')}</div>${c.kind==='bso'?'<p class="note">Aquí se adivina el año en que se estrenó la película o la serie. En lugar del artista, decís de cuál es la canción.</p>':''}
+<h4>Idioma</h4><div class="chips">${LANGS.map(([k,v])=>chip('lang:'+k,c.lang===k,v)).join('')}</div></section>
+<section><h3>Categorías</h3><div class="row" style="margin-bottom:12px">${btn('all','Marcar todas','line',ofKind(c.kind).every(x=>c.cats.includes(x[0]))?'disabled':'')}${btn('none','Quitar todas','line',ofKind(c.kind).some(x=>c.cats.includes(x[0]))?'':'disabled')}${btn('glos','Ver el glosario','line')}</div><div class="chips">${ofKind(c.kind).map(([k,v])=>chip('cat:'+k,c.cats.includes(k),v+' <small>'+SONGS.filter(s=>s.c===k&&okYear(s,c)&&okLang(s,c)).length+'</small>')).join('')}</div><p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">${c.kind==='bso'?`«Sin letra» son temas instrumentales, como el de Star Wars: solo hay que decir de qué película o serie son.${c.lang==='es'?' Suenan con cualquier idioma, así que quitadla si queréis todo en español.':''}`:'Entre partidas no se repiten hasta agotarlas.'}</p></section>
 <section><h3>Entre qué años jugáis</h3><p><b id="yt" role="status">${yearText()}</b>, <span data-n>${plural(pool().length,'canción','canciones')}</span></p>
 <div class="years"><i id="yb" style="${yearBar()}"></i><input type="range" id="ya" data-yr="0" min="${Y0}" max="${Y1}" step="5" value="${span()[0]}" aria-label="Desde el año"><input type="range" id="yz" data-yr="1" min="${Y0}" max="${Y1}" step="5" value="${span()[1]}" aria-label="Hasta el año"></div><div class="scale" aria-hidden="true"><span>1945</span><span>1965</span><span>1985</span><span>2005</span><span>2025</span></div>
 </section>
@@ -326,7 +382,7 @@ ${WEB&&c.here?`<section><h3>Cuánto suena la canción</h3><div class="chips">${[
 <section><h3>Tablero</h3><div class="chips">${chip('wide:1',wide(),'Todos los equipos a la vez')}${chip('wide:0',!wide(),'Solo quien juega')}</div></section>
 ${WEB&&!risk&&!lostSave?'':`<p class="note" id="saved" style="margin:0">${savedMsg()}</p>`}</div></div>`}
 
-const NAMED=l=>l==='e'?'título, artista y año':'título y artista';
+const cap=x=>x[0].toUpperCase()+x.slice(1),CAP={t:()=>'Título',a:s=>cap(WHO(isB(s))),y:()=>'Año'};
 const where=(c,i)=>i===0?'antes de '+c[0].y:i===c.length?'después de '+c[i-1].y:'entre '+c[i-1].y+' y '+c[i].y;
 /* lo que puede hacer cada equipo en este momento */
 const snd=()=>`<button data-a="snd" data-snd class="line">${aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'}</button>`;
@@ -364,8 +420,8 @@ if(g.phase==='place'){const wt=g.wait&&here&&WEB,out=sec&&!wt&&!g.end&&g.left===
 ${wt?`<div class="row"><span class="lab">Escuchando</span><div class="clock" id="lc" role="timer">${aud?Math.max(0,Math.ceil(Math.min(len(),aud.duration||30)-aud.currentTime)):len()}</div></div>${sec?`<p>Después tenéis ${sec} s para responder.</p>`:''}`:sec?`<div class="row">${here&&WEB?'<span class="lab">Para responder</span>':''}<div class="clock ${ms<=1e4?'low':''}" id="clock" role="timer">${Math.ceil(ms/1000)}</div>${out?'':btn('pause',g.end?'Pausar':'Seguir','line')}</div><div class="bar ${ms<=1e4?'low':''}" id="bar"><div style="width:${ms/sec/10}%"></div></div>`:''}
 ${w?'':`<p>${g.pos===null?'Las dos formas valen: elegid el hueco que le toca por su año.':'Para cambiarlo, arrastradlo o tocad otro +.'}</p>`}
 <div class="row">${w?'':btn('lock','Confirmar posición','big',g.pos===null?'disabled':'')+btn('skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':'')}${here&&WEB?snd():btn('back',here?'Volver a la canción':'Ver el QR','line')}</div></div>`}
-if(g.phase==='say')return `<div class="txt" style="grid-column:1/-1"><h2>${esc(a.n)}, decidlo en voz alta</h2><ul class="say"><li>Título</li><li>Artista</li>${a.l==='e'?'<li>Año</li>':''}</ul>
-<p>${a.l!=='n'?`Sin ${NAMED(a.l)} no ganáis la carta.`:coop()?'Así veis cuánto sabéis de verdad.':a.f>=MAX?'Ya tenéis cinco fichas, el máximo.':'Título y artista dan una ficha.'} Si no lo sabéis, seguid igual.</p>
+if(g.phase==='say')return `<div class="txt" style="grid-column:1/-1"><h2>${esc(a.n)}, decidlo en voz alta</h2><ul class="say">${ASK(a.l,s).map(k=>`<li>${CAP[k](s)}</li>`).join('')}</ul>
+<p>${a.l!=='n'?`Sin ${NAMED(a.l)} no ganáis la carta.`:coop()?'Así veis cuánto sabéis de verdad.':a.f>=MAX?'Ya tenéis cinco fichas, el máximo.':cap(NAMED('p'))+(s.c==='score'?' da':' dan')+' una ficha.'} Si no lo sabéis, seguid igual.</p>
 ${here&&WEB?snd():''}${w?'':`<div class="row">${btn('said','Ya lo hemos dicho','big')}${btn('unlock','Volver a colocar','line')}</div>`}</div>`;
 if(g.phase==='steal'){const wait=g.teams.filter((t,k)=>canSteal(k)&&!g.st.some(x=>x.t===k)&&!(g.pass||[]).includes(k));return `<div class="txt" style="grid-column:1/-1"><h2>¿Alguien quiere robar?</h2>
 <p>${wait.length?`${w?'Decidid en vuestra sección. ':''}Falta por decidir: <b>${wait.map(t=>esc(t.n)).join(', ')}</b>.`:'Todos listos.'}</p>
@@ -387,7 +443,7 @@ const gap=i=>{if(!mine||ph==='listen')return '<span class="gap off"></span>';
 for(let i=0;i<=c.length;i++){h.push(gap(i));if(i<c.length)h.push(sleeve(c[i]))}
 return `<section class="board ${w&&mine?'on':''} ${mini?'mini':''}" ${w?`aria-label="Sección de ${esc(t.n)}"`:''}><p>${w?`<b style="font-size:19px">${esc(t.n)}${leads(v)?'<span class="lead">Va ganando</span>':''}</b>`:`<b>Línea de ${esc(t.n)}</b>`}<span class="row">${w?tok(t)+(t.l==='n'?'':`<span>${LV[t.l]}</span>`):mine?'':btn('view:'+g.turn,'Volver a '+esc(cur().n),'big','style="min-height:44px;font-size:15px;padding:6px 14px"')}${t.f>=3&&!coop()&&ph!=='reveal'?btn('buy:'+v,'3 fichas por 1 carta','','style="padding:4px 12px;min-height:40px;font-size:14px"'):''}<span class="cnt"><b>${c.length}</b> de ${S.cfg.goal} cartas, ${miss(t)}</span></span></p>${w?team(v):''}${mini?'':`<div class="track ${c.length>6?'many':''} ${c.length>9?'lots':''} ${c.length>3?'wrap':''} ${c.length>3&&c.length<10&&g.teams.length<3?'duo':''}" ${mine||!w?'id="track"':''} data-k="${v}">${h.join('')}</div>`}</section>`}
 
-function end(){const g=G(),w=g.win.map(k=>g.teams[k]);return `<header><h2>La Gramola</h2>${hist.length?btn('undo','Deshacer'):''}</header><div class="stage" style="grid-template-columns:minmax(0,1fr);flex:none"><div class="txt"><h2>${g.lost?'Os habéis quedado sin fichas':w.length>1?'Empate entre '+w.map(t=>esc(t.n)).join(' y '):'¡Victoria de '+esc(w[0].n)+'!'}</h2><p style="font-size:18px">${coop()?plural(w[0].c.length,'carta','cartas')+' en la línea, en '+plural(g.round,'ronda','rondas')+'.':g.teams.map(t=>esc(t.n)+': '+t.c.length).join(' · ')}</p><div class="row">${btn('start','Otra partida igual','big')}${btn('setup','Cambiar ajustes','line')}</div></div></div>
+function end(){const g=G(),w=g.win.map(k=>g.teams[k]);return `<header><h2>La Gramola</h2>${hist.length?btn('undo','Deshacer'):''}</header><div class="stage" style="grid-template-columns:minmax(0,1fr);flex:none"><div class="txt"><h2>${g.lost?'Os habéis quedado sin fichas':w.length>1?'Empate entre '+w.map(t=>esc(t.n)).join(' y '):'¡Victoria de '+esc(w[0].n)+'!'}</h2><p class="quip in" style="justify-self:start">${finale()}</p><p style="font-size:18px">${coop()?plural(w[0].c.length,'carta','cartas')+' en la línea, en '+plural(g.round,'ronda','rondas')+'.':g.teams.map(t=>esc(t.n)+': '+t.c.length).join(' · ')}</p><div class="row">${btn('start','Otra partida igual','big')}${btn('setup','Cambiar ajustes','line')}</div></div></div>
 ${g.teams.map(t=>`<section class="board"><p><b>${esc(t.n)}</b><span>${plural(t.c.length,'carta','cartas')}</span></p><div class="track" style="gap:10px">${cards(t).map(s=>sleeve(s)).join('')}</div></section>`).join('')}`}
 
 /* portada desde Spotify, solo fuera de Claude; si no llega, queda la funda del juego */
@@ -403,13 +459,13 @@ function info(){const g=G(),o=g.teams.map((t,k)=>k).sort((a,b)=>g.teams[b].c.len
 dlg.innerHTML=`<h2>Qué es cada cosa</h2><h3 style="margin-top:0">Cómo vais</h3><table class="now-t"><tr><th>Equipo</th><th>Cartas</th><th>Para ganar</th><th>Fichas</th></tr>${o.map(k=>{const t=g.teams[k];return `<tr><td><b>${esc(t.n)}</b>${leads(k)?' <span class="lead">Va ganando</span>':''}</td><td>${t.c.length} de ${S.cfg.goal}</td><td>${miss(t)}</td><td>${t.f}</td></tr>`}).join('')}</table>
 <p class="note">${one?`Ganáis al llegar a ${S.cfg.goal} cartas antes de quedaros sin fichas.`:`Gana el primer equipo que llegue a ${S.cfg.goal} cartas.`}</p>
 <h3>En la pantalla</h3><div class="key">
-<span><span class="dots"><u></u></span></span><p><b>Ficha.</b> ${one?'Perdéis una con cada fallo.':'Una sirve para intentar robar o para cambiar de canción. Tres se cambian por una carta. '+(g.teams.some(t=>t.l==='n')?'Los equipos de nivel Fácil ganan una al decir título y artista en su turno. El máximo es cinco.':'En los niveles Pro y Experto no se ganan más.')}</p>
+<span><span class="dots"><u></u></span></span><p><b>Ficha.</b> ${one?'Perdéis una con cada fallo.':'Una sirve para intentar robar o para cambiar de canción. Tres se cambian por una carta. '+(g.teams.some(t=>t.l==='n')?'Los equipos de nivel Fácil ganan una al decir '+TA()+' en su turno. El máximo es cinco.':'En los niveles Pro y Experto no se ganan más.')}</p>
 <span><span class="mini-c">1987</span></span><p><b>Carta.</b> Cada canción que habéis ganado, ordenada por su año.</p>
 <span><span class="disc"></span></span><p><b>Disco.</b> La canción que suena. Arrastradlo al hueco de vuestra línea donde creáis que va.</p>
 <span><span class="hole">+</span></span><p><b>Hueco.</b> Un sitio donde puede ir el disco. Tocad el + para colocarlo ahí sin arrastrar.</p>
 <span><span class="turn"></span></span><p><b>Borde amarillo.</b> El equipo que juega este turno.</p></div>
 <div class="row"><button data-d="close" class="big">Volver al juego</button>${btn('rules','Ver las reglas','line')}</div>`;dlg.showModal();dlg.scrollTop=0}
-function menu(){dlg.innerHTML=`<h2>Menú</h2><div class="menu">${btn('rules','Cómo se juega')}${document.fullscreenEnabled||document.webkitFullscreenEnabled?btn('full',fsOn()?'Salir de pantalla completa':'Pantalla completa'):''}${btn('quit','Salir de la partida')}</div><div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;wire()}
+function menu(){dlg.innerHTML=`<h2>Menú</h2><div class="menu">${btn('rules','Cómo se juega')}${canFs()?btn('full',fsOn()?'Salir de pantalla completa':'Pantalla completa'):''}${btn('quit','Salir de la partida')}</div><div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;wire()}
 function conf(){const g=G(),h=S.cfg.here,full=g.phase==='listen'?g.full:S.cfg.mode==='full';dlg.innerHTML=`<h2>Configuración</h2>${g.teams.length>1?`<h3>Líneas a la vista</h3><div class="chips">${chip('wide:1',wide(),'Todas a la vez')}${chip('wide:0',!wide(),'Solo la de quien juega')}</div>`:''}
 <h3>Dónde suena la canción</h3><div class="chips">${chip('here:1',h,'En este dispositivo')}${chip('here:0',!h,'En otro móvil, con QR')}</div>
 ${WEB&&h?`<h3>Cuánto suena la canción</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v+' s')).join('')}</div>`:''}
@@ -417,35 +473,35 @@ ${h?'':`<h3>Qué abre el QR</h3><div class="chips">${chip('mode:clip',!full,'Fra
 <div class="row"><button data-d="close" class="big">Volver al juego</button></div>`;if(!dlg.open)dlg.showModal()}
 /* copia de la partida dentro de un enlace: sirve si el navegador la pierde o para seguir en otro dispositivo */
 const cut4=i=>i?i.slice(0,4):0,PHASES=['listen','place','say','steal','reveal'];
-/* el enlace va en binario: '2', dos letras de control y los datos. Las canciones van por su posición en songs.js: añadir siempre al final, sin borrar ni reordenar */
+/* el enlace va en binario: '3' (el '2' es de cuando solo había canciones), dos letras de control y los datos. Las canciones van por su posición en songs.js: añadir siempre al final, sin borrar ni reordenar */
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',NIV=['n','p','e'];
 const sum=(s,ids)=>{let v=7;for(const c of s+ids.join(''))v=(v*31+c.charCodeAt(0))%4093;return AB[v>>6]+AB[v&63]};
 function pack(){const g=G(),k=S.cfg,b=[],w=(v,n)=>{while(n--)b.push(v>>n&1)},opt=(v,n)=>{w(v==null?0:1,1);if(v!=null)w(v,n)},ix=Object.fromEntries(SONGS.map((s,i)=>[s.id,i])),mask=a=>g.teams.forEach((t,i)=>w(a.includes(i)?1:0,1));
   w(S.view==='end'?1:0,1);w(k.goal,6);w(k.secs,10);w(k.mode==='full'?1:0,1);w(k.here?1:0,1);w(k.wide===undefined?0:k.wide?2:1,2);w(k.len===10?1:k.len===15?2:0,2);
-  CATS.forEach(c=>w(k.cats.includes(c[0])?1:0,1));opt(k.y0==null?null:k.y0-Y0,7);opt(k.y1==null?null:k.y1-Y0,7);
+  CATS.forEach(c=>w(k.cats.includes(c[0])?1:0,1));w(k.kind==='bso'?1:0,1);w(LANGS.findIndex(l=>l[0]===k.lang),2);opt(k.y0==null?null:k.y0-Y0,7);opt(k.y1==null?null:k.y1-Y0,7);
   w(g.teams.length,4);g.teams.forEach((t,i)=>{w(NIV.indexOf(t.l),2);w(t.f,3);const d=t.n==='Equipo '+(i+1),e=new TextEncoder().encode(t.n.slice(0,60));w(d?0:1,1);if(!d){w(e.length,8);e.forEach(x=>w(x,8))}});
-  w(g.turn,4);w(Math.min(g.round,999),10);opt(ix[g.song],10);opt(ix[g.seen],10);w(PHASES.indexOf(g.phase),3);opt(g.pos,7);w(g.st.length,4);g.st.forEach(s=>{w(s.t,4);w(s.pos,7)});opt(g.pick,4);
+  w(g.turn,4);w(Math.min(g.round,999),10);opt(ix[g.song],12);opt(ix[g.seen],12);w(PHASES.indexOf(g.phase),3);opt(g.pos,7);w(g.st.length,4);g.st.forEach(s=>{w(s.t,4);w(s.pos,7)});opt(g.pick,4);
   for(const m of[g.m||{},g.m2||{}])for(const x of'tay')w(m[x]?1:0,1);mask(g.pass||[]);const l=g.end?leftMs():g.left;opt(l==null?null:Math.min(600,Math.ceil(l/1000)),10);w(g.full?1:0,1);w(g.wait?1:0,1);w(g.lost?1:0,1);w(g.win?1:0,1);if(g.win)mask(g.win);
   const own=i=>g.teams.findIndex(t=>t.c.includes(SONGS[i].id))+1,L=[...new Set([...S.used,...g.teams.flatMap(t=>t.c)])].map(i=>ix[i]).sort((a,b)=>a-b),gap=L.map((v,i)=>v-(i?L[i-1]+1:0)),cost=r=>gap.reduce((a,v)=>a+(v>>r)+1+r,0);
-  let r=0;for(let i=1;i<8;i++)if(cost(i)<cost(r))r=i;w(L.length,10);w(r,3);const o=Math.ceil(Math.log2(g.teams.length+1));L.forEach((v,i)=>{for(let q=gap[i]>>r;q--;)w(1,1);w(0,1);w(gap[i]&(1<<r)-1,r);w(own(v),o)});
+  let r=0;for(let i=1;i<8;i++)if(cost(i)<cost(r))r=i;w(L.length,12);w(r,3);const o=Math.ceil(Math.log2(g.teams.length+1));L.forEach((v,i)=>{for(let q=gap[i]>>r;q--;)w(1,1);w(0,1);w(gap[i]&(1<<r)-1,r);w(own(v),o)});
   while(b.length%6)b.push(0);let s='';for(let i=0;i<b.length;i+=6)s+=AB[parseInt(b.slice(i,i+6).join(''),2)];if(/[-_]$/.test(s))s+='A';
-  return location.origin+location.pathname+'#p=2'+sum(s,L.map(i=>cut4(SONGS[i].id)))+s}
-function short(x){const s=x.slice(3),b=[...s].flatMap(c=>{const v=AB.indexOf(c);if(v<0)throw 0;return[32,16,8,4,2,1].map(m=>v&m?1:0)});let at=0;
+  return location.origin+location.pathname+'#p=3'+sum(s,L.map(i=>cut4(SONGS[i].id)))+s}
+function short(x){const old=x[0]==='2',N=old?10:12;const s=x.slice(3),b=[...s].flatMap(c=>{const v=AB.indexOf(c);if(v<0)throw 0;return[32,16,8,4,2,1].map(m=>v&m?1:0)});let at=0;
   const w=n=>{let v=0;while(n--){if(at>=b.length)throw 0;v=v*2+b[at++]}return v},opt=n=>w(1)?w(n):null,flags=()=>({t:w(1),a:w(1),y:w(1)}),id=i=>{if(!SONGS[i])throw 0;return cut4(SONGS[i].id)};
   const view=w(1)?'end':'play',cfg={goal:w(6),secs:w(10),mode:w(1)?'full':'clip',here:w(1)};const wd=w(2),ln=w(2);if(wd)cfg.wide=wd===2;if(ln)cfg.len=ln===1?10:15;
-  cfg.cats=CATS.filter(()=>w(1)).map(c=>c[0]);const a=opt(7),z=opt(7);if(a!==null)cfg.y0=Y0+a;if(z!==null)cfg.y1=Y0+z;
+  cfg.cats=CATS.slice(0,old?OLD:99).filter(()=>w(1)).map(c=>c[0]);if(!old){cfg.kind=KINDS[w(1)];cfg.lang=LANGS[w(2)]?.[0]}const a=opt(7),z=opt(7);if(a!==null)cfg.y0=Y0+a;if(z!==null)cfg.y1=Y0+z;
   const teams=[],k=w(4);for(let i=0;i<k;i++){const t={l:NIV[w(2)],f:w(3),n:'Equipo '+(i+1),c:[]};if(w(1))t.n=new TextDecoder().decode(Uint8Array.from({length:w(8)},()=>w(8)));teams.push(t)}
-  const mask=()=>teams.map((t,i)=>w(1)?i:-1).filter(i=>i>=0),g={teams,turn:w(4),round:w(10)};const so=opt(10),se=opt(10);g.song=so===null?0:id(so);g.seen=se===null?0:id(se);g.phase=PHASES[w(3)];g.pos=opt(7);g.st=Array.from({length:w(4)},()=>({t:w(4),pos:w(7)}));g.pick=opt(4);
+  const mask=()=>teams.map((t,i)=>w(1)?i:-1).filter(i=>i>=0),g={teams,turn:w(4),round:w(10)};const so=opt(N),se=opt(N);g.song=so===null?0:id(so);g.seen=se===null?0:id(se);g.phase=PHASES[w(3)];g.pos=opt(7);g.st=Array.from({length:w(4)},()=>({t:w(4),pos:w(7)}));g.pick=opt(4);
   g.m=flags();g.m2=flags();g.pass=mask();const l=opt(10);g.left=l===null?null:l*1000;g.full=w(1);g.wait=w(1);g.lost=w(1);g.win=w(1)?mask():null;
-  const n=w(10),r=w(3),o=Math.ceil(Math.log2(k+1)),L=[];let at2=-1;for(let i=0;i<n;i++){let q=0;while(w(1))q++;at2+=1+(q<<r)+w(r);L.push(id(at2));const t=w(o);if(t)teams[t-1].c.push(at2)}
+  const n=w(N),r=w(3),o=Math.ceil(Math.log2(k+1)),L=[];let at2=-1;for(let i=0;i<n;i++){let q=0;while(w(1))q++;at2+=1+(q<<r)+w(r);L.push(id(at2));const t=w(o);if(t)teams[t-1].c.push(at2)}
   if(sum(s,L)!==x.slice(1,3))throw 0;for(const t of teams)t.c=t.c.sort((a,b)=>SONGS[a].y-SONGS[b].y).map(id);cfg.teams=teams;return{v:1,view,cfg,used:L.join(''),g}}
-function unpack(x){try{const d=x[0]==='2'?short(x):JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
+function unpack(x){try{const d='23'.includes(x[0])?short(x):JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
   const c=d.cfg,q=d.g,lv=l=>LVT[l]?l:'n',name=t=>String(t).slice(0,60);if(!q||!['play','end'].includes(d.view)||!q.teams.length||q.teams.length>12)return null;
   const teams=q.teams.map(t=>({n:name(t.n),l:lv(t.l),c:t.c.map(i=>full[i]).filter(Boolean),f:n(t.f,0,MAX,0)})),k=teams.length,used=(String(d.used).match(/.{4}/g)||[]).map(i=>full[i]).filter(Boolean);
-  const cfg={...fresh().cfg,teams:c.teams.map(t=>({n:name(t.n),l:lv(t.l)})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)),goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;if([10,15].includes(c.len))cfg.len=c.len;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
+  const cfg={...fresh().cfg,teams:c.teams.map(t=>({n:name(t.n),l:lv(t.l)})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)||(!c.kind&&KIND[z]==='bso')),kind:c.kind==='bso'?'bso':'songs',lang:LANGS.some(l=>l[0]===c.lang)?c.lang:'all',goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;if([10,15].includes(c.len))cfg.len=c.len;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
   const turn=n(q.turn,0,k-1,0),L=teams[turn].c.length,g={teams,turn,round:n(q.round,1,999,1),song:full[q.song]||null,seen:full[q.seen]||null,phase:PHASES.includes(q.phase)?q.phase:'listen',pos:n(q.pos,0,L,null),st:(q.st||[]).filter(s=>n(s.t,0,k-1,-1)>=0&&n(s.pos,0,L,-1)>=0).map(s=>({t:s.t,pos:s.pos})),pick:n(q.pick,0,k-1,null),m:flags(q.m),m2:flags(q.m2),pass:(q.pass||[]).filter(z=>n(z,0,k-1,-1)>=0),end:null,left:q.left===null?null:Math.min(600000,Math.max(0,+q.left||0)),full:!!q.full,wait:!!q.wait&&!!cfg.here&&WEB,peek:false,lost:!!q.lost,win:Array.isArray(q.win)?q.win.filter(z=>n(z,0,k-1,-1)>=0):null};
   if(g.pos===null&&!['listen','place'].includes(g.phase))g.phase='listen';if(d.view==='end'&&!g.win?.length)return null;
-  g.deck=shuffle(SONGS.filter(s=>cfg.cats.includes(s.c)&&s.y>=(cfg.y0??Y0)&&s.y<=(cfg.y1??Y1)&&!used.includes(s.id)).map(s=>s.id));return{v:1,at:Date.now(),view:d.view,cfg,used,g}}catch(e){return null}}
+  g.deck=shuffle(SONGS.filter(s=>suits(s,cfg)&&!used.includes(s.id)).map(s=>s.id));return{v:1,at:Date.now(),view:d.view,cfg,used,g}}catch(e){return null}}
 function copy(){if(intro||S.view!=='play')return;const u=pack();dlg.innerHTML=`<h2>Guardar la partida</h2><p>Copia este enlace y pégalo en Notas. Al abrirlo, aquí o en otro dispositivo, seguís desde este punto.</p><div class="link"><input readonly value="${esc(u)}" aria-label="Enlace de la partida guardada"><button data-d="clip" aria-label="Copiar enlace"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></g></svg><span>Copiar</span></button></div><p class="note" id="cn" role="status">Si seguís jugando después, volved a guardar: el enlace no se actualiza solo.</p><div class="row"><button data-d="close" class="big">Volver al juego</button>${navigator.share?'<button data-d="share" class="line">Compartir</button>':''}</div>`;dlg.showModal();dlg.querySelector('[data-d=clip]').focus()}
 function paste(){dlg.innerHTML=`<h2>Cargar una partida guardada</h2><p>Pega el enlace que copiaste con el icono de guardar.${S.view==='play'&&S.g?' Sustituirá a la partida que tenéis a medias.':''}</p><div class="link"><input id="pq" aria-label="Enlace de la partida guardada" placeholder="https://…" autocomplete="off">${navigator.clipboard?.readText?'<button data-d="read"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM12 11v6M9.500 14.500L12 17l2.500-2.500"/></g></svg><span>Pegar</span></button>':''}</div><p class="note" id="pn" role="status"></p><div class="row"><button data-d="load" class="big">Cargar partida</button><button data-d="close" class="line">Cancelar</button></div>`;dlg.showModal()}
 /* avisos cuando el navegador no va a conservar la partida */
@@ -465,9 +521,9 @@ addEventListener('hashchange',()=>{fromLink();render()});
 function popup(first){const g=G(),a=cur(),r=outcome(),s=song(),stolen=r.win!==null&&r.win!==g.turn;
 const kind=stolen?'st':r.ok?'ok':'no',head=stolen?'¡Carta robada!':r.ok?'¡Habéis acertado!':'¡Habéis fallado!';
 const conf=first&&kind!=='no'?Array.from({length:36},(_,i)=>`<i style="left:${Math.round(Math.random()*100)}%;background:${['#ffc62f','#0d6a69','#fff4df','#c5261d','#7fe0a4'][i%5]};--x:${Math.round(Math.random()*160-80)}px;--r:${Math.round(Math.random()*1400-700)}deg;animation-delay:${(Math.random()*.7).toFixed(2)}s"></i>`).join(''):'';
-return `<div class="pop" role="dialog" aria-modal="true" aria-label="Resultado">${conf}<div class="card ${kind} ${first?'in':''}"><h2><span>${head}</span></h2>${pic(s)}<div class="txt">
-<div><b>¿Qué ha dicho bien ${esc(a.n)}?</b><div class="row">${chip('m:t',g.m.t,'Título')}${chip('m:a',g.m.a,'Artista')}${a.l==='e'?chip('m:y',g.m.y,'Año exacto'):''}</div></div>
-${r.st&&g.teams[r.st.t].l!=='n'?`<div><b>¿Y ${esc(g.teams[r.st.t].n)}, para robar?</b><div class="row">${chip('w:t',g.m2?.t,'Título')}${chip('w:a',g.m2?.a,'Artista')}${g.teams[r.st.t].l==='e'?chip('w:y',g.m2?.y,'Año exacto'):''}</div></div>`:''}
+return `<div class="pop" role="dialog" aria-modal="true" aria-label="Resultado">${conf}<div class="card ${kind} ${first?'in':''}"><h2><span>${head}</span></h2><p class="quip">${quip(kind)}</p>${pic(s)}<div class="txt">
+<div><b>¿Qué ha dicho bien ${esc(a.n)}?</b><div class="row">${s.c==='score'?'':chip('m:t',g.m.t,'Título')}${chip('m:a',g.m.a,CAP.a(s))}${a.l==='e'?chip('m:y',g.m.y,'Año exacto'):''}</div></div>
+${r.st&&g.teams[r.st.t].l!=='n'?`<div><b>¿Y ${esc(g.teams[r.st.t].n)}, para robar?</b><div class="row">${s.c==='score'?'':chip('w:t',g.m2?.t,'Título')}${chip('w:a',g.m2?.a,CAP.a(s))}${g.teams[r.st.t].l==='e'?chip('w:y',g.m2?.y,'Año exacto'):''}</div></div>`:''}
 <p class="res" role="status">${esc(r.lines.join(' '))}</p><div class="row">${btn('next',coop()?'Siguiente canción':'Siguiente turno','big')}${btn('peek','Ver el tablero','line')}</div></div></div></div>`}
 
 function render(){
@@ -491,7 +547,7 @@ const snap=()=>{hist.push(JSON.stringify([S.view,S.g,S.g?.end?leftMs():0]));if(h
 const commit=()=>{save();render();const p=S.view+(S.g?S.g.phase+S.g.song:'');if(p!==lastPhase&&!side())scrollTo(0,0);lastPhase=p};
 
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{if(S.view==='play'&&!drag)render()});
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{if((S.view==='play'||S.view==='setup')&&!drag)render()});
 /* ---------- acciones ---------- */
 let aud=null;
 const len=()=>S.cfg.len||30;
@@ -505,8 +561,9 @@ const act={
  play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(!aud||aud.ended)sound();else aud.paused?aud.play():aud.pause()},peek(){G().peek=!G().peek},
  add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n'})},
  del(i){S.cfg.teams.splice(+i,1)},
+ kind(k){S.cfg.kind=k},lang(k){S.cfg.lang=k},
  cat(k){const c=S.cfg.cats,i=c.indexOf(k);i<0?c.push(k):c.splice(i,1)},
- all(){S.cfg.cats=CATS.map(c=>c[0])},none(){S.cfg.cats=[]},
+ all(){act.none();S.cfg.cats.push(...ofKind(S.cfg.kind).map(c=>c[0]))},none(){S.cfg.cats=S.cfg.cats.filter(c=>KIND[c]!==S.cfg.kind)},
  take(){load(offer);offer=null;hist=[];viewT=null},keep(){offer=null},
  goal(v){S.cfg.goal=+v},secs(v){S.cfg.secs=+v},mode(v){S.cfg.mode=v;const g=G();if(S.view==='play'&&g?.phase==='listen')g.full=v==='full'},wide(v){S.cfg.wide=v==='1';viewT=null},len(v){S.cfg.len=+v},home(){intro=true},resume(){intro=false;const g=G();if(back2&&g?.phase==='place'&&!g.end)g.end=Date.now()+leftMs();back2=false},here(v){S.cfg.here=v==='1';if(v!=='1'){hush();if(G())G().wait=false}if(S.view==='play'&&S.cfg.here)G().full=false},
  start(){start();if(WEB)navigator.storage?.persist?.().catch(()=>{});scrollTo(0,0)},setup(){hush();S.view='setup';S.g=null;hist=[]},
@@ -533,15 +590,15 @@ const act={
 };
 /* si se compra una carta con el disco ya colocado, el hueco elegido se desplaza con ella */
 function fitsShift(t,y,pos){let k=t.c.findIndex(c=>byId[c].y>y);if(k<0)k=t.c.length;return{at:k,pos:k<pos?pos+1:pos}}
-const RULES=`<h2>Cómo se juega</h2><p>Gana quien antes reúna las cartas acordadas, bien ordenadas por año. Empezáis con una carta cada uno y arranca quien tenga la más antigua.</p>
-<h3>Cada turno</h3><ul><li>Se pone la canción con el botón del juego o, si jugáis con QR, la pone el equipo siguiente con un móvil. Luego tenéis un tiempo para responder.</li><li>Quien juega arrastra el disco al hueco donde cree que va, o toca el + de ese hueco: antes, después o entre dos años.</li><li>Al confirmar, dice en voz alta título y artista. En Experto, también el año exacto.</li><li>Los demás deciden si roban.</li><li>Se descubre la canción. Si está bien colocada, la carta es vuestra. Si dos cartas son del mismo año, vale a ambos lados.</li></ul>
+const RULES=()=>`<h2>Cómo se juega</h2><p>Gana quien antes reúna las cartas acordadas, bien ordenadas por año. Empezáis con una carta cada uno y arranca quien tenga la más antigua.</p>
+<h3>Cada turno</h3><ul><li>Se pone la canción con el botón del juego o, si jugáis con QR, la pone el equipo siguiente con un móvil. Luego tenéis un tiempo para responder.</li><li>Quien juega arrastra el disco al hueco donde cree que va, o toca el + de ese hueco: antes, después o entre dos años.</li><li>Al confirmar, dice en voz alta ${TA()}. En Experto, también el año exacto.</li><li>Los demás deciden si roban.</li><li>Se descubre la canción. Si está bien colocada, la carta es vuestra. Si dos cartas son del mismo año, vale a ambos lados.</li></ul>
 <h3>Robar</h3><ul><li>Se roba cuando otro equipo ya ha confirmado su posición y antes de descubrir la canción.</li><li>Si creéis que se equivoca, gastad una ficha y marcad en su línea el hueco correcto.</li><li>Si su posición era mala y la vuestra buena, os lleváis la carta a vuestra línea.</li><li>Si su posición era buena, la carta es suya. En el nivel Fácil la ficha se gasta aunque acertéis. En Pro y Experto la recuperáis si el robo sale bien.</li></ul>
-<h3>Fichas</h3><ul><li>Ganáis una si en vuestro turno decís título y artista, aunque coloquéis mal el disco. El máximo es cinco.</li><li>Una ficha sirve para cambiar de canción en vuestro turno, o para intentar robar en el de otro.</li><li>Tres fichas se cambian por una carta que entra directa en vuestra línea.</li></ul>
-<h3>Niveles</h3><ul><li>Fácil: basta con colocar bien. Empieza con dos fichas.</li><li>Pro: también título y artista. Cinco fichas, sin ganar más.</li><li>Experto: también el año exacto. Tres fichas, sin ganar más.</li></ul>
-<h3>El año</h3><p>Cuenta el año en que se publicó por primera vez la versión que suena, en single o en disco. No vale el de una remasterización ni el que muestre Spotify.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>`;
+<h3>Fichas</h3><ul><li>Ganáis una si en vuestro turno decís ${TA()}, aunque coloquéis mal el disco. El máximo es cinco.</li><li>Una ficha sirve para cambiar de canción en vuestro turno, o para intentar robar en el de otro.</li><li>Tres fichas se cambian por una carta que entra directa en vuestra línea.</li></ul>
+<h3>Niveles</h3><ul><li>Fácil: basta con colocar bien. Empieza con dos fichas.</li><li>Pro: también ${TA()}. Cinco fichas, sin ganar más.</li><li>Experto: también el año exacto. Tres fichas, sin ganar más.</li></ul>
+<h3>El año</h3><p>Cuenta el año en que se publicó por primera vez la versión que suena, en single o en disco. No vale el de una remasterización ni el que muestre Spotify.</p><p style="margin-top:8px">En bandas sonoras cuenta el año de estreno original de la película o la serie, aunque a España llegara más tarde. Si el tema no tiene letra, basta con decir de qué película o serie es.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>`;
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function glossary(){const L=[...SONGS].sort((a,b)=>a.y-b.y||a.t.localeCompare(b.t,'es'));
-  dlg.innerHTML=`<h2>Glosario</h2><p>Las ${SONGS.length} canciones con el artista, el año y la página donde está comprobado. Ojo: verlo antes de jugar da ventaja.</p><input id="gq" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar en el glosario" style="margin-top:14px"><p class="note" id="gn" role="status"></p><ul class="glos" id="gl"></ul><div class="row"><button data-d="close" class="big">Cerrar</button></div>`;
+function glossary(){const b=S.cfg.kind==='bso',L=SONGS.filter(s=>KIND[s.c]===S.cfg.kind).sort((a,b)=>a.y-b.y||a.t.localeCompare(b.t,'es'));
+  dlg.innerHTML=`<h2>Glosario</h2><p>Las ${L.length} ${b?'bandas sonoras con su película o serie':'canciones con el artista'}, el año y la página donde está comprobado. Ojo: verlo antes de jugar da ventaja.</p><input id="gq" type="search" placeholder="Buscar título, ${WHO(b)} o año" aria-label="Buscar en el glosario" style="margin-top:14px"><p class="note" id="gn" role="status"></p><ul class="glos" id="gl"></ul><div class="row"><button data-d="close" class="big">Cerrar</button></div>`;
   const q=dlg.querySelector('#gq'),show=()=>{const w=flat(q.value.trim()),r=L.filter(s=>!w||flat(s.t+' '+s.a+' '+s.y).includes(w));
     dlg.querySelector('#gn').textContent=r.length===L.length?'':r.length?plural(r.length,'resultado','resultados'):'Ninguna canción coincide.';
     dlg.querySelector('#gl').innerHTML=r.map(s=>`<li><b>${s.y}</b><span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span><a href="${esc(s.f)}" target="_blank" rel="noopener" aria-label="Fuente de ${esc(s.t)}">${s.f.includes('discogs')?'Discogs':'Wikipedia'}</a></li>`).join('')};
@@ -558,7 +615,7 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(k==='copy'){copy();return}
   if(k==='paste'){paste();return}
   if(k==='full'){const d=document,e=d.documentElement;try{const p=fsOn()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>{})}catch(x){}return}
-  if(k==='rules'){dlg.innerHTML=RULES;dlg.showModal();dlg.scrollTop=0;return}
+  if(k==='rules'){dlg.innerHTML=RULES();dlg.showModal();dlg.scrollTop=0;return}
   if(k==='glos'){glossary();return}
   if(k==='fresh'){delete dlg.dataset.fresh;if(S.view==='play'&&S.g){dlg.dataset.fresh='1';dlg.innerHTML='<h2>¿Empezar otra partida?</h2><p>Se borrará la que tenéis a medias.</p><div class="row"><button data-d="quit" class="dark">Empezar otra</button><button data-d="close" class="line">Cancelar</button></div>';dlg.showModal();return}intro=false;if(S.view==='end')act.setup();commit();scrollTo(0,0);return}
   if(k==='quit'){delete dlg.dataset.fresh;dlg.innerHTML='<h2>¿Salir de la partida?</h2><p>Se borrará el marcador actual. Si solo queréis parar, cerrad la página: la partida se guarda sola.</p><div class="row"><button data-d="quit" class="dark">Salir</button>'+(WEB?'<button data-a="copy" class="line">Guardarla antes</button>':'')+'<button data-d="close" class="line">Seguir jugando</button></div>';dlg.showModal();return}
