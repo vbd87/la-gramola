@@ -27,9 +27,10 @@ header h2{font-size:22px;margin-right:auto}
 header button{color:var(--paper);background:var(--deep);padding:6px 14px}
 /* inicio */
 .setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;padding-top:8px}
-.hero{color:var(--paper);display:grid;gap:16px}
-.hero h1{font-size:clamp(38px,6vw,64px)}
-.hero svg{width:100%;max-width:400px;display:block}
+.hero{color:var(--paper);display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(16px + env(safe-area-inset-top));height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.hero .acts{display:grid;gap:10px;margin-top:auto}.hero .acts .line{background:var(--paper);color:var(--ink)}.hero .acts .note{color:var(--paper);margin:0}
+.hero h1{font-size:clamp(34px,5.4vw,64px)}
+.hero svg{width:100%;max-width:400px;display:block;flex:0 1 auto;min-height:0}
 .sheet{background:var(--paper);border-radius:20px;padding:22px;display:grid;gap:20px}
 .sheet h3{font-size:19px;margin-bottom:10px}
 .team{display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;margin-bottom:8px}
@@ -174,7 +175,7 @@ dialog::backdrop{background:#2b0d0acc}
 dialog h2{font-size:28px;margin-bottom:12px}dialog h3{font-size:17px;margin:16px 0 4px}
 dialog p,dialog li{font-weight:400}dialog .row{margin-top:20px}
 dialog ul{margin:0;padding-left:20px}
-@media(max-width:820px){.setup{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:230px}.hero{grid-template-columns:minmax(0,1fr) auto;align-items:center}.hero svg{width:34vw}}
+@media(max-width:699px){.setup{grid-template-columns:minmax(0,1fr) auto;gap:20px 16px}.hero{display:contents}.hero>div:first-child,.hero svg{color:var(--paper);align-self:center}.hero svg{width:30vw;max-width:200px}.sheet{grid-column:1/-1}.hero .acts{grid-column:1/-1;grid-row:3;margin:0}}
 @media(max-width:379px){header h2{font-size:15px!important}}
 @media(max-width:640px){
 .stage{grid-template-columns:minmax(0,1fr);justify-items:center;padding:16px;gap:14px;text-align:center}.stage .txt{justify-items:center}.stage .row{justify-content:center}
@@ -308,7 +309,7 @@ ${btn('paste',`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 ${btn('rules','Cómo se juega','text')}</div>${navigator.standalone===false&&!risk?'<p class="note">Para no perder la partida en el iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.</p>':''}</div></div>`}
 function setup(){const c=S.cfg;return `
 <div class="setup"><div class="hero"><div><h1>La Gramola</h1><p style="margin-top:12px;font-size:18px">Suena una canción. ¿Va antes o después de las que ya tenéis? Ordenad vuestra colección de discos por año.</p></div>
-${ART()}</div>
+${ART()}<div class="acts">${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías o bajad las cartas para ganar.</p>':''}${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('home','Volver al inicio','line'):''}</div></div>
 <div class="sheet">
 <section><h3>Equipos</h3>${c.teams.map((t,i)=>`<div class="team"><input id="tn${i}" data-tn="${i}" maxlength="18" aria-label="Nombre del equipo ${i+1}" value="${esc(t.n)}"><select id="tl${i}" data-tl="${i}" aria-label="Nivel del equipo ${i+1}">${Object.entries(LV).map(([k,v])=>`<option value="${k}" ${t.l===k?'selected':''}>${v}</option>`).join('')}</select>${btn('del:'+i,'×','x',`aria-label="Quitar equipo ${i+1}" ${c.teams.length<2?'disabled':''}`)}</div>`).join('')}
 ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<p class="note">${c.teams.length===1?'Con un solo equipo jugáis en cooperativo: cinco fichas y perdéis una con cada fallo.':`Ganan todos igual: el primero que llegue a ${c.goal} cartas. El nivel cambia lo que hace falta para llevarse cada una. Cada equipo puede tener el suyo, así se iguala la partida.`}</p>
@@ -323,8 +324,6 @@ ${c.here?'':`<section><h3>Qué abre el QR</h3><div class="chips">${chip('mode:cl
 ${WEB&&c.here?`<section><h3>Cuánto suena la canción</h3><div class="chips">${[10,15,30].map(v=>chip('len:'+v,len()===v,v+' s')).join('')}</div></section>`:''}
 <section><h3>Tiempo para responder</h3>${secsUI()}</section>
 <section><h3>Tablero</h3><div class="chips">${chip('wide:1',wide(),'Todos los equipos a la vez')}${chip('wide:0',!wide(),'Solo quien juega')}</div></section>
-<div class="row">${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('home','Volver al inicio','line'):''}</div>
-${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías o bajad las cartas para ganar.</p>':''}
 ${WEB&&!risk&&!lostSave?'':`<p class="note" id="saved" style="margin:0">${savedMsg()}</p>`}</div></div>`}
 
 const NAMED=l=>l==='e'?'título, artista y año':'título y artista';
