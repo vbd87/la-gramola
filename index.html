@@ -256,7 +256,7 @@ const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
 const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n',e:FIRST[0],k:0},{n:'Equipo 2',l:'n',e:FIRST[1],k:1}],cats:DEF('songs'),goal:10,secs:30,len:5,mode:'full',v8:1,v2:1,v3:1,v4:1,v5:1,v6:1,v7:1,kind:'songs',lang:'all',here:WEB},used:[],g:null});
-let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null;
+let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null,late=false;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
 /* al abrir un enlace se conservan el palmarés y las frases ya dichas, que no viajan en él */
 const load=d=>{if(valid(d)){const o=S;S=d;S.pal=S.pal||o.pal;S.sd=S.sd||o.sd;mend()}};
@@ -417,7 +417,7 @@ function tick(){
   c.textContent=s;const low=s<=10;c.classList.toggle('low',low);
   const b=document.getElementById('bar');b.classList.toggle('low',low);b.firstElementChild.style.width=ms/S.cfg.secs/10+'%';
   if(running()){if(s<=5&&s>0&&beeped!==s){beeped=s;beep(660,.12)}
-    if(ms<=0){G().end=null;G().left=0;beep(180,.9,'sawtooth');save();render()}}
+    if(ms<=0){G().end=null;G().left=0;beep(180,.9,'sawtooth');save();if(drag)late=true;else render()}}
 }
 setInterval(tick,200);
 
@@ -641,6 +641,8 @@ ${r.st&&g.teams[r.st.t].l!=='n'?`<div><b>¿Y ${esc(g.teams[r.st.t].n)}, para rob
 
 let shown='';
 function render(){
+  /* si la pantalla se rehace con el disco en el aire, el iPhone ya no avisa de que se ha soltado: se quita aquí */
+  if(drag){drag.gh.remove();drag=null}late=false;
   if(S.view==='play'&&!intro)cover();
   const sy=app.querySelector('.sheet')?.scrollTop||0,fa=document.activeElement?.dataset?.a,fi=document.activeElement?.id;
   const g=G(),on=!intro&&S.view==='play'&&!!g,pre=!intro&&!on&&!(S.view==='end'&&g);app.className=on?'play':pre?'set':'';document.documentElement.classList.toggle('lock',on||(pre&&side()));
@@ -671,7 +673,6 @@ const hush=()=>{if(aud){aud.onerror=null;aud.pause();aud=null}};
 const hymnTxt=()=>aud&&!aud.paused?'Parar la canción':'▶ Vuestra canción';
 const lab=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.textContent=S.view==='end'?hymnTxt():aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'};
 /* acaba la canción y empieza el tiempo para responder */
-let late=false;
 function heard(id){hush();lab();const g=G();if(g?.song!==id||!g.wait)return;g.wait=false;if(g.phase==='place'&&S.cfg.secs)g.end=Date.now()+leftMs();if(drag){late=true;save()}else commit()}
 /* al ampliar se retoma donde se había quedado, en silencio hasta llegar ahí */
 function sound(from){hush();const id=G().song,x=aud=new Audio(url());if(from){x.muted=true;x.onloadedmetadata=()=>{x.currentTime=from};x.onseeked=()=>{x.muted=false}}x.ontimeupdate=()=>{if(aud!==x||x.muted)return;const n=Math.min(dur(),x.duration||30),e=document.getElementById('lc');if(e)e.textContent=Math.max(0,Math.ceil(n-x.currentTime));if(dur()<30&&x.currentTime>=dur())heard(id)};x.onplay=x.onpause=lab;x.onended=()=>{if(aud===x)heard(id)};const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){act.back();g.left=null}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
@@ -775,15 +776,20 @@ function near(x,y){const t=document.getElementById('track');if(!t)return null;co
   let best=null,bd=1e9;for(const g of t.querySelectorAll('[data-gap]')){const q=g.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-x,2.5*Math.max(0,q.top-30-y,y-q.bottom-10));if(d<bd){bd=d;best=g}}return best}
 /* el hueco señalado se abre: las cartas de los lados se apartan */
 function hot(g){for(const x of app.querySelectorAll('.gap.hot'))if(x!==g)x.classList.remove('hot');if(g&&!g.classList.contains('set'))g.classList.add('hot');const t=document.getElementById('track');if(!t)return;let d=-1;const y=g?.style.top;for(const e of t.children){if(e===g){d=1;e.style.translate='';continue}e.style.translate=g&&!g.classList.contains('set')&&e.classList.contains('sleeve')&&Math.abs(parseFloat(e.style.top)-parseFloat(y))<e.offsetHeight?d*16+'px':''}}
-app.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-drag]');if(!d||drag||e.button>0)return;e.preventDefault();
+app.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-drag]');if(!d||e.button>0||(drag&&!e.isPrimary))return;e.preventDefault();letGo();if(!d.isConnected)return;
   if(viewT!==null){viewT=null;render();return}
-  const gh=document.createElement('div');gh.className='disc tm ghost play';gh.innerHTML=ava(cur());document.body.append(gh);drag={id:e.pointerId,gh,d,x:e.clientX,y:e.clientY};d.style.opacity=.25;move(e)});
+  const gh=document.createElement('div');gh.className='disc tm ghost play';gh.innerHTML=ava(cur());document.body.append(gh);drag={id:e.pointerId,gh,d,x:e.clientX,y:e.clientY};d.style.opacity=.25;try{app.setPointerCapture(e.pointerId)}catch(x){}d.addEventListener('pointerup',e=>drop(e,true));d.addEventListener('pointercancel',e=>drop(e,false));move(e)});
 function move(e){drag.x=e.clientX;drag.y=e.clientY;drag.gh.style.transform=`translate(${drag.x-59}px,${drag.y-59}px)`;hot(near(drag.x,drag.y))}
-addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)move(e)});
-function drop(e,ok){if(!drag||e.pointerId!==drag.id)return;const g=ok?near(e.clientX,e.clientY):null;drag.gh.remove();drag.d.style.opacity='';drag=null;hot(null);
-  if(g&&G()?.phase==='place'&&+g.dataset.gap!==G().pos){act.gap(g.dataset.gap);beep(330,.1);commit()}if(late){late=false;commit()}}
+addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)e.pointerType==='mouse'&&!e.buttons?letGo():move(e)});
+/* suelta el disco sin colocarlo; si algo esperaba a que terminara el arrastre, se pinta ahora */
+function letGo(){if(!drag)return;drag.gh.remove();drag.d.style.opacity='';drag=null;hot(null);if(late)commit()}
+function drop(e,ok){if(!drag||e.pointerId!==drag.id)return;const g=ok?near(e.clientX,e.clientY):null;
+  if(g&&G()?.phase==='place'&&+g.dataset.gap!==G().pos){act.gap(g.dataset.gap);beep(330,.1);commit()}else letGo()}
 addEventListener('pointerup',e=>drop(e,true));addEventListener('pointercancel',e=>drop(e,false));
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+/* otras formas de cortar el arrastre: levantar el dedo sin que llegue el aviso, una llamada, cambiar de app o girar el móvil */
+for(const n of['touchend','touchcancel'])document.addEventListener(n,e=>{const d=drag;if(d&&!e.touches.length)setTimeout(()=>{if(drag===d)letGo()},60)},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);
 
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const boot=d=>{load(d);START=S.at||0;if(intro&&S.view==='play'&&S.g?.end){S.g.left=leftMs();S.g.end=null;back2=true}fromLink();render();guard();connect()};
