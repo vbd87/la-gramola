@@ -109,9 +109,10 @@ button.gap::before{content:"";position:absolute;inset:-6px 0}.gap.hot{background
 .gap.set{background:none;box-shadow:none;z-index:0;animation:sink .3s}.gap.set .disc{width:100%;height:100%;touch-action:none}.gap.set .disc::after{font-size:30px}@keyframes sink{from{transform:translateY(-34px) scale(1.15)}}
 .gap.st{background:var(--red);color:#fff;font:800 14px/1.15 Figtree,sans-serif;padding:4px;z-index:41;text-align:center;overflow:hidden}
 .sleeve.good{box-shadow:inset 0 0 0 6px #7fe0a4}.sleeve.bad{box-shadow:inset 0 0 0 6px var(--yel);filter:saturate(.45)!important}.track .nt>div{visibility:hidden}
+.quiz{display:grid;gap:4px;background:var(--yel);border-radius:14px;padding:12px 14px 14px}.quiz p{font:400 20px/1.2 "Bowlby One";margin:0}.quiz small{font-size:15px;line-height:1.3}.quiz>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.quiz button{min-height:56px;font:400 22px/1 "Bowlby One";background:var(--teal);color:#fff;box-shadow:0 4px 0 #0d252944}.quiz button+button{background:var(--red)}button.redo{display:inline;min-height:0;padding:6px 4px;margin-left:4px;background:none;text-decoration:underline;font-size:15px;font-weight:600}.pop .end{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pop .end>*{width:auto}.pop .end .big{grid-column:1/-1}@media(max-height:680px){.quiz{padding:8px 12px 12px;gap:2px}.quiz p{font-size:18px}.quiz small{font-size:14px}.quiz>div{margin-top:6px}.quiz button{min-height:48px}}@media(max-width:699px) and (max-height:620px){.pop .txt{gap:7px}.pop .card{gap:8px;padding-bottom:10px}.quiz button{min-height:44px}}@media(min-width:600px) and (max-height:520px){.quiz p{font-size:17px}.quiz>b{display:none}.quiz button{min-height:42px;font-size:18px}}.pop .end .line{padding:8px 10px;font-size:15px}.pop .end a{display:flex;align-items:center;justify-content:center;text-align:center}
 .res{background:#fff;border-radius:14px;padding:10px 16px;width:100%}
 .say{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.say li{background:var(--teal);color:#fff;border-radius:12px;padding:10px 16px;font:400 20px/1.1 "Bowlby One"}
-a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;text-decoration:none;color:var(--ink)}
+a.big,a.line{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;text-decoration:none;color:var(--ink)}
 @media(max-width:899px){header .t{display:none}}
 /* tumbado y con poca altura: turno a la izquierda, tablero a la derecha */
 @media(min-width:600px) and (max-height:520px){#app.play{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,5fr) minmax(0,7fr);gap:8px}#app.play header,.play .offer{grid-column:1/-1}.play .stage,.play .stage.novis{grid-column:1;grid-row:2/4;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:10px 14px;min-height:0;overflow-y:auto}.play .stage.novis{grid-template-columns:minmax(0,1fr)}.play .do2{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:6px}.play .do2 .big{grid-column:1/-1;min-height:46px;font-size:18px}.play .do2 .line{min-height:44px;font-size:14px}.play .stage .disc{width:84px;height:84px}.play .stage .disc::after{font-size:30px}.play .stage h2{font-size:20px}.play .stage p{font-size:15px}.play .clock{font-size:36px}.play .qr{width:150px}.play .stage .bar,.play .ask p{display:none}.play .stage:has(.qr){grid-template-columns:auto minmax(0,1fr);gap:6px 10px}.play .stage:has(.qr) .qr{width:120px;padding:3px}.play .scan .do2{grid-template-columns:repeat(3,1fr)}.play .scan .do2 .line{font-size:12px;padding:2px 4px;grid-column:auto!important}.play .others .track{display:none}.board.mini,.others.two .board.mini{height:auto}.board.main{min-height:0}
@@ -431,7 +432,7 @@ const own=t=>S.cfg.teams[G()?.teams.indexOf(t)??-1]||t,hue=t=>{const c=COL[own(t
 const pict=e=>{need([e]);return`<svg class="av" aria-hidden="true"><use href="#i-${e}"/></svg>`},ava=t=>pict(own(t).e||FIRST[0]).replace('<svg',`<svg style="${hue(t)}"`);
 const nm=t=>ava(t)+esc(t.n);
 const sleeve=(s,k='')=>`<div class="sleeve ${k}" style="background:${DEC[Math.floor(s.y/10)%10]}"><b>${s.y}</b><div><span>${esc(s.t)}</span><em>${esc(s.a)}</em></div></div>`;
-const url=()=>{const s=song();return G().full?'https://open.spotify.com/track/'+s.id:'https://p.scdn.co/mp3-preview/'+s.p};
+const url=()=>{const s=song();return G().full&&G().phase!=='reveal'?'https://open.spotify.com/track/'+s.id:'https://p.scdn.co/mp3-preview/'+s.p};
 function qr(u){const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true})}
 const dj=()=>{const g=G();return coop()?null:g.teams[(g.turn+1)%g.teams.length]};
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
@@ -470,20 +471,20 @@ ${WEB&&!risk&&!lostSave?'':`<p class="note" id="saved" style="margin:0">${savedM
 
 const cap=x=>x[0].toUpperCase()+x.slice(1),CAP={t:()=>'Título',a:s=>cap(WHO(isB(s))),y:()=>'Año'};
 const where=(c,i)=>i===0?'antes de '+c[0].y:i===c.length?'después de '+c[i-1].y:'entre '+c[i-1].y+' y '+c[i].y;
-const snd=()=>`<button data-a="snd" data-snd class="line">${aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'}</button>`;
+const sndT=()=>aud&&!aud.paused?'Pausar la canción':G()?.phase==='reveal'?'▶ Corte entero':'▶ Oírla otra vez',snd=()=>`<button data-a="snd" data-snd class="line">${sndT()}</button>`;
 /* [clase, dibujo, texto, botones] del escenario */
 function stage(){const g=G(),a=cur(),s=song(),d=dj(),sec=S.cfg.secs,here=S.cfg.here,ph=g.phase,D=x=>`<div class="disc tm ${x||''}" role="img" aria-label="Disco misterioso">${ava(a)}</div>`,H=(t,p='')=>`<h2>${t}</h2>${p}`;
-const skip=btn('skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':''),broken=btn('broken','No funciona, otra','line'),out=(c,v,t,b)=>`<section class="stage ${c}" style="${hue(a)}">${v}<div class="txt">${t}</div><div class="do2">${b}</div></section>`;
+const skip=btn('ask:skip','Cambiar canción (1 ficha)','line',a.f<1?'disabled':''),broken=btn('broken','No funciona, otra','line'),out=(c,v,t,b)=>`<section class="stage ${c}" style="${hue(a)}">${v}<div class="txt">${t}</div><div class="do2">${b}</div></section>`;
 if(ph==='listen'){const t=(here?esc(a.n):nm(a))+', os toca';
  if(here&&WEB)return out('',D(),H(t,`<p>${g.bad===g.song?'No se ha podido cargar. Probad otra vez o pasad a otra canción.':'Escuchadla y pensad en qué hueco de vuestra línea va.'}</p>`),btn('play','▶ Poner la canción','big')+broken+btn('here:0','Usar un QR','line'));
  if(here){const o=g.open===g.song;return out('',D(),H(t,'<p>Se abre en otra pestaña, sin título. Dadle al play y volved aquí.</p>'),`<a class="big" data-open href="${url()}" target="_blank" rel="noopener" style="justify-content:center${o?';min-height:44px;font-size:16px;background:none':''}">${o?'Abrirla otra vez':'Abrir la canción'}</a>`+btn('go',sec?'Ya suena: empezar el tiempo':'Ya suena',o?'big':'line')+broken+btn('here:0','Usar un QR','line'))}
  return out('scan',`<div class="qr" role="img" aria-label="Código QR de la canción">${qr(url())}</div>`,H(t,`<p>${d?`<b>${nm(d)}</b>: escanead`:'Escanead'} con un móvil${g.full?' y dadle al play en Spotify. Quien escanee verá el título: ¡que no lo diga!':' y dadle al play. No sale el título.'}</p>`),btn('go',sec?'Ya suena':'Ya suena','big')+skip+broken+btn('here:1','Sin móvil: aquí','line'))}
 if(ph==='place'){const wt=g.wait&&here&&WEB,late=sec&&!wt&&!g.end&&g.left===0,ms=leftMs(),put=g.pos!==null;
  const clock=wt?`<div class="row"><div class="clock" id="lc" role="timer">${aud?Math.max(0,Math.ceil(Math.min(dur(),aud.duration||30)-aud.currentTime)):dur()}</div><span class="lab">escuchando${sec?`;<br>después, ${sec} s para responder`:''}</span></div>`:sec?`<div class="row"><div class="clock ${ms<=1e4?'low':''}" id="clock" role="timer">${Math.ceil(ms/1000)}</div>${late?'':btn('pause',g.end?'Pausar':'Seguir','line')}</div><div class="bar ${ms<=1e4?'low':''}" id="bar"><div style="width:${ms/sec/10}%"></div></div>`:'';
- const plus=here&&WEB&&S.cfg.more&&dur()<30&&!late?btn('plus',`<span class=xl>Escuchar </span>${Math.min(PLUS,30-dur())} s más (1 ficha)`,'line plus',a.f<1?'disabled':''):'',more=here&&WEB?snd()+plus:btn('back',here?'Volver a la canción':'Ver el QR','line');
+ const plus=here&&WEB&&S.cfg.more&&dur()<30&&!late?btn('ask:plus',`<span class=xl>Escuchar </span>${Math.min(PLUS,30-dur())} s más (1 ficha)`,'line plus',a.f<1?'disabled':''):'',more=here&&WEB?snd()+plus:btn('back',here?'Volver a la canción':'Ver el QR','line');
  if(put)return out('ask novis','',H(`¿La dejáis ${where(cards(a),g.pos)}?`,'<p>Para cambiarla, arrastrad el disco o tocad otro +.</p>'+clock),btn('lock','Confirmar posición','big')+more);
  return out('',`<div class="disc tm ${g.end||!sec||wt?'play':''}" data-drag role="img" aria-label="Disco misterioso, arrástralo a la línea">${ava(a)}</div>`,H(late?'¡Tiempo! Colocadla ya':esc(a.n)+', colocad el disco','<p>Arrastradlo a su hueco o tocad un +.</p>'+clock),more+skip)}
-if(ph==='reveal'&&g.peek)return out('',pic(s),H(`${s.y}: ${outcome().ok?'¡bien colocada!':'no iba ahí'}`,`<p>${esc(s.t)}, ${esc(s.a)}</p>`),btn('next',coop()?'Siguiente canción':'Siguiente turno','big')+btn('peek','Ver el resultado','line'));
+if(ph==='reveal'&&g.peek)return out('',pic(s),H(`${s.y}: ${outcome().ok?'¡bien colocada!':'no iba ahí'}`,`<p>${esc(s.t)}, ${esc(s.a)}</p>`),unsaid()?btn('peek','Contestar y seguir','big'):btn('next',coop()?'Siguiente canción':'Siguiente turno','big')+btn('peek','Ver el resultado','line'));
 return out('',D(),H(esc(a.n)),'')}
 /* lo que hay que hacer sí o sí sale en primer plano */
 function front(){const g=G(),a=cur(),s=song(),ph=g.phase,here=S.cfg.here,box=(c,h,b)=>`<div class="pop" role="dialog" aria-modal="true" aria-labelledby="ph"><div class="card act ${c}"><h2 id="ph">${h}</h2>${b}</div></div>`;
@@ -524,7 +525,7 @@ function fan(t){const A=t.clientWidth,H=t.clientHeight,K=[...t.children];if(!A||
  t.style.setProperty('--yf',Math.max(13,Math.min(yf,w*.21,34))+'px');t.classList.toggle('low',h<88)}
 const watch=new ResizeObserver(L=>{for(const e of L)if(e.target.isConnected)fan(e.target)}),fanAll=()=>{watch.disconnect();for(const t of app.querySelectorAll('.track')){fan(t);watch.observe(t)}};
 function board(v,mini){const g=G(),t=g.teams[v],mine=v===g.turn;
-return `<section style="${hue(t)}" class="board ${mini?'mini':'main'} ${mini||mine?'':'away'}" aria-label="Tablero de ${esc(t.n)}"><p><span class="row" style="gap:6px 10px"><b class="n">${nm(t)}</b>${leads(v)?'<span class="lead">Va ganando</span>':''}</span><span class="row" style="gap:6px 12px">${mini||mine?'':btn('view:'+g.turn,'Volver a '+esc(cur().n),'bk1','style="padding:4px 12px;min-height:44px;font-size:14px"')}${t.f>=3&&!coop()&&(side()?g.phase!=='reveal':g.phase==='listen')?btn('buy:'+v,'3 fichas por 1 carta','','style="padding:3px 10px;min-height:36px;font-size:13px"'):''}${tok(t)}${t.l==='n'?'':`<span>${LV[t.l]}</span>`}<span class="cnt"><b>${t.c.length}</b> de ${S.cfg.goal}</span></span></p>${line(v,mini?'see':'main')}${mini||mine?'':btn('view:'+g.turn,svg('<path d="M19 12H5M11 5l-7 7 7 7"/>')+`<span>Volver a ${esc(cur().n)}</span>`,'bk2')}</section>`}
+return `<section style="${hue(t)}" class="board ${mini?'mini':'main'} ${mini||mine?'':'away'}" aria-label="Tablero de ${esc(t.n)}"><p><span class="row" style="gap:6px 10px"><b class="n">${nm(t)}</b>${leads(v)?'<span class="lead">Va ganando</span>':''}</span><span class="row" style="gap:6px 12px">${mini||mine?'':btn('view:'+g.turn,'Volver a '+esc(cur().n),'bk1','style="padding:4px 12px;min-height:44px;font-size:14px"')}${t.f>=3&&!coop()&&(side()?g.phase!=='reveal':g.phase==='listen')?btn('ask:buy-'+v,'3 fichas por 1 carta','','style="padding:3px 10px;min-height:36px;font-size:13px"'):''}${tok(t)}${t.l==='n'?'':`<span>${LV[t.l]}</span>`}<span class="cnt"><b>${t.c.length}</b> de ${S.cfg.goal}</span></span></p>${line(v,mini?'see':'main')}${mini||mine?'':btn('view:'+g.turn,svg('<path d="M19 12H5M11 5l-7 7 7 7"/>')+`<span>Volver a ${esc(cur().n)}</span>`,'bk2')}</section>`}
 
 const GOLD=`<svg class="gold" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="#ffc648" stroke="#0d2529" stroke-width="5"/><g fill="none" stroke="#c98a12" stroke-width="2"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="77"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="59"/><circle cx="100" cy="100" r="50"/></g><g class="sh" fill="#fff" opacity=".5"><path d="M100 100L58 12A97 97 0 0 1 92 4z"/><path d="M100 100L142 188A97 97 0 0 1 108 196z"/></g><circle cx="100" cy="100" r="42" fill="#d3392a" stroke="#0d2529" stroke-width="4"/><path fill="#fff6e6" d="M100 70l8.800 18.700 20.500 2.500-15.100 14.100 3.900 20.300L100 115.600l-18.100 10 3.900-20.300-15.100-14.100 20.500-2.500z"/></svg>`;
 function end(){const g=G(),w=g.win.map(k=>g.teams[k]),L=g.lost,N=join(w.map(t=>esc(t.n))),k=Math.max(5,...w.map(t=>t.n).join(' y ').split(' ').map(x=>x.length)),P=wins(),A=awards(),R=g.teams.map((t,i)=>i).sort((a,b)=>g.win.includes(b)-g.win.includes(a)||g.teams[b].c.length-g.teams[a].c.length);
@@ -635,13 +636,25 @@ function fromLink(){if(!WEB||!/^#(p=|[468a])/.test(location.hash))return;intro=f
   if(!d){dlg.innerHTML='<h2>No se puede abrir la partida guardada</h2><p>El enlace está incompleto o dañado. Comprueba que lo has copiado entero.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>';dlg.showModal();return}
   if(S.g&&S.view==='play')offer=d;else{load(d);hist=[];save()}}
 addEventListener('hashchange',()=>{fromLink();render()});
+/* antes de gastar una ficha se pregunta, por si se ha tocado sin querer */
+function pay(v){const[k,i]=v.split('-'),t=i?G().teams[i]:cur(),n=i?3:1,q=t.f-n,x={skip:['¿Cambiar de canción?','Esta se descarta y suena otra.'],plus:['¿Escuchar más?',`Suena ${Math.min(PLUS,30-dur())} segundos más.`],buy:['¿Cambiar fichas por una carta?','La carta entra directa en vuestra línea.']}[k];if(t.f<n)return;
+  dlg.innerHTML=`<h2>${x[0]}</h2><p>${x[1]} Cuesta <b>${plural(n,'ficha','fichas')}</b> y ${q?(q===1?'os queda 1':'os quedan '+q):'os quedáis sin ninguna'}.</p><div class="row"><button data-a="${i?k+':'+i:k}" class="big">Gastar ${plural(n,'ficha','fichas')}</button><button data-d="close" class="line">No gastar</button></div>`;dlg.showModal()}
+/* preguntas del resultado, solo las que cambian algo: [m o m2, equipo, qué, texto, para qué sirve, respuesta].
+   En Fácil, título y artista dan ficha aunque el disco esté mal puesto. En Pro y Experto hacen falta para la carta. q1 y q2: ya han contestado */
+function quiz(){const g=G(),s=song(),a=cur(),ok=fits(a,g.pos,s.y),L=[],K=ASK('p',s),what=`¿Habéis acertado ${K.length>1?'título y '+WHO(isB(s)):(isB(s)?'la ':'el ')+WHO(isB(s))}?`,
+  add=(o,t,why)=>{const m=g[o]||(g[o]={}),A=K.every(k=>m[k])?true:m.q1?false:null;L.push([o,t,'ta',what,why,A]);if(t.l==='e'&&A)L.push([o,t,'y',`¿Y el año exacto, ${s.y}?`,'',m.y?true:m.q2?false:null])};
+  if(a.l==='n'){if(!coop()&&a.f<MAX)add('m',a,ok?'Si lo habéis dicho bien, ganáis una ficha.':'Aunque el disco no fuera ahí, si lo habéis dicho bien ganáis una ficha.')}
+  else if(ok)add('m',a,'Hace falta para llevarse la carta.');
+  if(!ok){const x=g.st.find(x=>fits(a,x.pos,s.y));if(x&&g.teams[x.t].l!=='n')add('m2',g.teams[x.t],'Hace falta para llevarse la carta robada.')}
+  return L}
+const unsaid=()=>quiz().some(q=>q[5]===null);
 /* ventana con el resultado */
-function popup(first){const g=G(),a=cur(),r=outcome(),s=song(),stolen=r.win!==null&&r.win!==g.turn;
+const whole=s=>!s.p?'':!WEB?`<a class="line" data-open href="https://open.spotify.com/track/${s.id}" target="_blank" rel="noopener">▶ Oírla en Spotify</a>`:G().bad===s.id?'<button class="line" disabled>No se ha podido cargar</button>':`<button data-a="snd" data-snd class="line">${sndT()}</button>`;
+function popup(first){const g=G(),a=cur(),r=outcome(),s=song(),Q=quiz(),ask=Q.find(q=>q[5]===null),wait=!!ask,stolen=r.win!==null&&r.win!==g.turn;
 const kind=stolen?'st':r.ok?'ok':'no',head=stolen?'¡Carta robada!':r.ok?'¡Habéis acertado!':'¡Habéis fallado!';
 return `<div class="pop" role="dialog" aria-modal="true" aria-label="Resultado"><div class="card ${kind} ${first?'in':''}"><h2><span>${head}</span></h2><p class="quip">${quip(kind)}</p>${pic(s)}<div class="txt">
-<div><b>¿Qué ha dicho bien ${esc(a.n)}?</b><div class="row">${s.c==='score'?'':chip('m:t',g.m.t,'Título')}${chip('m:a',g.m.a,CAP.a(s))}${a.l==='e'?chip('m:y',g.m.y,'Año exacto'):''}</div></div>
-${r.st&&g.teams[r.st.t].l!=='n'?`<div><b>¿Y ${esc(g.teams[r.st.t].n)}, para robar?</b><div class="row">${s.c==='score'?'':chip('w:t',g.m2?.t,'Título')}${chip('w:a',g.m2?.a,CAP.a(s))}${g.teams[r.st.t].l==='e'?chip('w:y',g.m2?.y,'Año exacto'):''}</div></div>`:''}
-<p class="res" role="status">${esc(r.lines.join(' '))}</p><div class="row">${btn('next',coop()?'Siguiente canción':'Siguiente turno','big')}${btn('peek','Ver el tablero','line')}</div></div></div></div>`}
+${wait?`<div class="quiz" role="group" aria-label="${esc(ask[1].n+': '+ask[3])}"><b>${nm(ask[1])}</b><p>${ask[3]}</p>${ask[4]?`<small>${ask[4]}</small>`:''}<div>${btn(`say:${ask[0]}-${ask[2]}-1`,'Sí')}${btn(`say:${ask[0]}-${ask[2]}-0`,'No')}</div></div>`
+:`<p class="res" role="status">${esc(r.lines.join(' '))}${Q.length?btn('redo','Cambiar respuesta','redo'):''}</p>`}<div class="row end">${wait?'':btn('next',coop()?'Siguiente canción':'Siguiente turno','big')}${whole(s)}${btn('peek','Ver el tablero','line')}</div></div></div></div>`}
 
 let shown='';
 function render(){
@@ -669,13 +682,13 @@ for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 /* ---------- acciones ---------- */
 let aud=null;
 /* len: lo que suena de serie; dur: con lo que se haya comprado para esta canción. El fragmento de Spotify acaba a los 30 */
-const PLUS=10,len=()=>S.cfg.len||30,dur=()=>Math.min(30,len()+(G()?.x||0));
+const PLUS=10,len=()=>S.cfg.len||30,dur=()=>G()?.phase==='reveal'?30:Math.min(30,len()+(G()?.x||0));
 const lenText=()=>plural(len(),'segundo','segundos'),plusText=()=>!S.cfg.more?'Si no la reconocéis, pagáis una ficha y suena un poco más.':len()>=30?'Con 30 segundos ya suena el fragmento entero: bajad el deslizador para que haya más que escuchar.':`Al colocar el disco sale un botón: una ficha, ${Math.min(PLUS,30-len())} segundos más. Se puede repetir hasta llegar a 30.`;
 const lenUI=()=>`<p><b id="lt" role="status">${lenText()}</b></p><div class="years one"><i id="lb" style="right:${(30-len())/29*100}%"></i><input type="range" id="ln" min="1" max="30" step="1" value="${len()}" aria-label="Segundos que suena la canción" aria-valuetext="${lenText()}"></div><div class="scale" aria-hidden="true"><span>1 s</span><span>10 s</span><span>20 s</span><span>30 s</span></div><h4>Gastar una ficha para escuchar más</h4><div class="chips">${chip('more:0',!S.cfg.more,'No')}${chip('more:1',!!S.cfg.more,'Sí')}</div><p class="note" id="pt">${plusText()}</p>`;
 const setLen=e=>{if(e.target.id!=='ln')return;S.cfg.len=+e.target.value;const t=e.currentTarget;t.querySelector('#lt').textContent=lenText();t.querySelector('#lb').style.right=(30-len())/29*100+'%';t.querySelector('#pt').textContent=plusText();e.target.setAttribute('aria-valuetext',lenText());save()};
 const hush=()=>{if(aud){aud.onerror=null;aud.pause();aud=null}};
 const hymnTxt=()=>aud&&!aud.paused?'Parar la canción':'▶ Vuestra canción';
-const lab=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.textContent=S.view==='end'?hymnTxt():aud&&!aud.paused?'Pausar la canción':'▶ Oírla otra vez'};
+const lab=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.textContent=S.view==='end'?hymnTxt():sndT()};
 /* acaba la canción y empieza el tiempo para responder */
 function heard(id){hush();lab();const g=G();if(g?.song!==id||!g.wait)return;g.wait=false;if(g.phase==='place'&&S.cfg.secs)g.end=Date.now()+leftMs();if(drag){late=true;save()}else commit()}
 /* al ampliar se retoma donde se había quedado, en silencio hasta llegar ahí */
@@ -695,7 +708,7 @@ const act={
  pause(){const g=G();if(g.end){g.left=leftMs();g.end=null}else g.end=Date.now()+leftMs()},
  plus(){const g=G(),a=cur(),was=dur(),n=Math.min(PLUS,30-was);if(g.phase!=='place'||a.f<1||n<1)return;snap();a.f--;g.x=(g.x||0)+n;if(!g.wait){g.left=S.cfg.secs?leftMs():null;g.end=null;g.wait=true}if(!aud)sound(was);else if(aud.paused)aud.play()},
  swap(){const g=G();g.full=!g.full},
- skip(){snap();cur().f--;newSong()},
+ skip(){if(cur().f<1||!['listen','place'].includes(G().phase))return;snap();cur().f--;newSong()},
  broken(){snap();newSong()},
  gap(i){i=+i;const g=G();if(g.phase==='place'){snap();g.pos=i;viewT=null}else if(g.phase==='steal'&&g.pick!==null){snap();g.teams[g.pick].f--;g.st.push({t:g.pick,pos:i});g.pick=null}},
  lock(){snap();const g=G();if(S.cfg.secs)g.left=leftMs();g.end=null;g.phase='say'},
@@ -705,10 +718,10 @@ const act={
  pick(k){k=+k;const g=G(),u=g.st.findIndex(s=>s.t===k);viewT=null;if(u>=0){g.teams[k].f++;g.st.splice(u,1);g.pick=null}else g.pick=g.pick===k?null:k},
  reveal(){snap();act.show()},
  show(){const g=G();g.pick=null;g.m2={};g.peek=false;g.phase='reveal';viewT=null;popped=null;const o=outcome();if(o.ok||o.st){party();beep(523,.12);setTimeout(beep,130,659,.12);setTimeout(beep,260,784,.3)}else{beep(220,.2,'sawtooth');setTimeout(beep,220,165,.35,'sawtooth')}},
- m(k){const m=G().m;m[k]=!m[k]},w(k){const m=G().m2;m[k]=!m[k]},
- next(){snap();apply()},
+ say(v){const[o,k,y]=v.split('-'),m=G()[o];if(k==='y'){m.y=y==='1';m.q2=1}else{for(const x of ASK('p',song()))m[x]=y==='1';m.q1=1;m.y=false;m.q2=0}}, redo(){const g=G();g.m={};g.m2={}},
+ next(){if(unsaid())return;snap();apply()},
  view(k){viewT=+k===G().turn?null:+k},
- buy(k){snap();const g=G(),t=g.teams[k],i=draw();if(!i){finish();return}t.f-=3;const p=+k===g.turn&&g.pos!==null?fitsShift(t,byId[i].y,g.pos):null;insert(t,i);if(p!==null){g.pos=p.pos;g.st.forEach(s=>{if(s.pos>=p.at)s.pos++})}
+ buy(k){if(G().teams[k].f<3)return;snap();const g=G(),t=g.teams[k],i=draw();if(!i){finish();return}t.f-=3;const p=+k===g.turn&&g.pos!==null?fitsShift(t,byId[i].y,g.pos):null;insert(t,i);if(p!==null){g.pos=p.pos;g.st.forEach(s=>{if(s.pos>=p.at)s.pos++})}
   if(t.c.length>=S.cfg.goal){finish();g.win=[+k];g.lost=false}},
  pal0(){delete S.pal[group(S.cfg.teams)]},
  undo(){const h=hist.pop();if(h){hush();let l;let p;[S.view,S.g,l,p]=JSON.parse(h);S.pal=p||undefined;viewT=null;if(S.g?.end)S.g.end=Date.now()+l}}
@@ -758,6 +771,7 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(k==='paste'){paste();return}
   if(k==='full'){const d=document,e=d.documentElement;try{const p=fsOn()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>{})}catch(x){}return}
   if(k==='rules'){dlg.innerHTML=RULES();dlg.showModal();dlg.scrollTop=0;return}
+  if(k==='ask'){pay(v);return}
   if(k==='glos'){glossary();return}
   if(k==='fresh'){delete dlg.dataset.fresh;if(S.view==='play'&&S.g){dlg.dataset.fresh='1';dlg.innerHTML='<h2>¿Empezar otra partida?</h2><p>Se borrará la que tenéis a medias.</p><div class="row"><button data-d="quit" class="dark">Empezar otra</button><button data-d="close" class="line">Cancelar</button></div>';dlg.showModal();return}intro=false;if(S.view==='end')act.setup();commit();scrollTo(0,0);return}
   if(k==='quit'){delete dlg.dataset.fresh;dlg.innerHTML=`<h2>¿Salir de la partida?</h2><p>Si la guardáis, podréis seguirla después desde el inicio${WEB?', en este mismo dispositivo':''}.</p><div class="menu" style="margin-top:18px"><button data-a="home" class="big">Guardar y salir</button>${WEB?'<button data-a="copy" class="line">Copiar un enlace para seguir en otro dispositivo</button>':''}<button data-d="quit" class="line">Salir y borrar la partida</button><button data-d="close" class="line">Seguir jugando</button></div>`;dlg.showModal();return}
