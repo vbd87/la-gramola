@@ -198,27 +198,27 @@ header{flex-wrap:nowrap;gap:5px}header h2{font-size:clamp(12px,3.7vw,18px);margi
 @media(max-width:699px),(max-height:520px){.xl{display:none}.play .do2:has(.plus):not(:has(.big)){grid-template-columns:repeat(3,1fr)}.play .do2:has(.plus):not(:has(.big)) .line{padding:4px 6px;grid-column:auto}}
 .tie .hall h1{font-size:min(9vh,90px,calc(88vw/(var(--k)*.86)))}.tie .gold{width:clamp(80px,19vh,230px)}@media(max-width:699px){.tie .gold{width:13vh}.tie .quip{font-size:16px;padding:8px 14px}}
 .hall .quip{border-left-color:var(--yel)}@media(max-width:699px) and (max-height:640px){.hall{gap:6px}.fin .gold{width:12vh}.hall h1{font-size:min(9vh,calc(80vw/(var(--k)*.86)))}.hall .quip{font-size:15px;padding:7px 12px}.pod li{padding:4px 11px}.hall .row{gap:7px}.hall .row .big{min-height:46px}}
-.av{display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em;margin:-.3em .4em -.3em 0;vertical-align:middle;border-radius:50%;overflow:hidden;background:#fff6e6;box-shadow:0 0 0 2px #0d252926;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;line-height:1;letter-spacing:0;text-shadow:none}.av i{font-style:normal;font-size:.95em;line-height:1;color:var(--ink)}.av img{width:100%;height:100%;object-fit:cover;display:block}
-.stage h2 .av,.pop h2 .av{background:#fff}.score .av,.mini .av{width:1.4em;height:1.4em}.gap.st .av{display:grid;margin:0 auto 2px}
-.ico{padding:0;display:grid;place-items:center;background:none;min-width:0}.ico .av{width:46px;height:46px;font-size:27px;margin:0;box-shadow:0 0 0 2px var(--ink)}
+.av{display:inline-block;flex:none;width:1.5em;height:1.5em;margin:-.3em .4em -.3em 0;vertical-align:middle;border-radius:50%;color:#fff6e6;box-shadow:0 0 0 2px #fff6e6}.fin .top .av,.stage .av,.sum .av,.who .av,.sheet .av,.icons .av,.now-t .av{box-shadow:none}
+.score .av,.mini .av{width:1.4em;height:1.4em}.gap.st .av{display:block;margin:0 auto 2px}
+.ico{padding:0;display:grid;place-items:center;background:none;min-width:0}.ico .av{width:46px;height:46px;font-size:27px;margin:0}
 .pal{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-top:12px;background:#fff;border-radius:12px;padding:10px 14px}.pal .line{min-height:44px;font-size:14px}
-.icons h2{display:flex;align-items:center}.icons h2 .av{width:58px;height:58px;font-size:36px;margin:0 14px 0 0}.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:14px}.emos button{padding:0;min-height:54px;font-size:32px;line-height:1;background:#fff;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.emos .on{box-shadow:0 0 0 4px var(--red)}.emos button:disabled{opacity:.25}
-.foto{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px;border-radius:12px;font-weight:800;cursor:pointer;position:relative;background:var(--yel);box-shadow:inset 0 0 0 2px var(--ink)}.foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.foto:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
-.gw{position:relative;display:grid;place-items:center;font-size:clamp(96px,27vh,290px)}.gw .gold{font-size:0}.gw>.av{position:absolute;left:50%;top:50%;width:.47em;height:.47em;margin:-.235em;box-shadow:0 0 0 .02em var(--ink);animation:bump .8s .15s cubic-bezier(.2,1.5,.4,1) both}.gw>.av i{font-size:.31em}
+.icons h2{display:flex;align-items:center}.icons h2 .av{width:64px;height:64px;margin:0 14px 0 0}.icons h3{margin:18px 0 8px}.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px 4px}.emos button{padding:3px;min-height:62px;background:none;display:grid;place-items:center;border-radius:50%;justify-self:center}.emos .av{width:56px;height:56px;margin:0}.emos .on{box-shadow:0 0 0 4px var(--yel),0 0 0 6px var(--ink)}.emos button:disabled{opacity:.22}dialog.icons{max-width:760px}
+.gw{position:relative;display:grid;place-items:center;font-size:clamp(96px,27vh,290px)}.gw .gold{font-size:0}.gw>.av{position:absolute;left:50%;top:50%;width:.47em;height:.47em;margin:-.235em;box-shadow:0 0 0 .02em var(--ink)!important;animation:bump .8s .15s cubic-bezier(.2,1.5,.4,1) both}
 .pod em{font-style:normal;white-space:nowrap}.pn{font-size:14px;margin:-4px 0 0;animation:rise .5s 1.1s both}
 .awd{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;animation:rise .5s 1.3s both}.awd li{display:flex;align-items:center;gap:10px;text-align:left;background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 16px 8px 12px;font-size:15px;line-height:1.25;font-weight:600;max-width:330px}.awd i{font-style:normal;font-size:27px;line-height:1}.awd b{display:block;font:400 16px/1.2 "Bowlby One"}
 .fin.aw .gold{width:clamp(90px,22vh,250px)}.fin.aw .gw{font-size:clamp(90px,22vh,250px)}.fin.aw .hall h1{font-size:min(12.5vh,120px,calc(88vw/(var(--k)*.86)))}.fin.aw .hall{gap:clamp(7px,1.6vh,18px)}
 .fin header{flex-wrap:nowrap}.fin header h2{margin-right:auto}
 @media(max-width:699px){.fin.aw .gold{width:15vh}.fin.aw .gw,.gw{font-size:15vh}.gold,.fin .gold{width:15vh}.fin.aw .hall h1{font-size:min(9vh,calc(80vw/(var(--k)*.86)))}.awd{display:grid;gap:5px;justify-self:stretch}.awd li{padding:4px 12px;font-size:14px;max-width:none}.awd i{font-size:20px}.awd b{display:inline;font-size:13px;margin-right:6px}.pn{font-size:12px}}
 @media(max-height:520px) and (min-width:600px){.gw{grid-row:1/8;font-size:min(48vh,190px);align-self:center}.gw .gold,.fin.aw .gold{width:min(48vh,190px)}.fin.aw .gw{font-size:min(48vh,190px)}.awd{justify-content:flex-start;flex-wrap:nowrap;gap:6px}.awd li{font-size:12px;padding:3px 9px;gap:6px}.awd b{font-size:12px}.awd i{font-size:18px}.fin.aw .hall h1{font-size:min(14vh,calc(56vw/(var(--k)*.86)))}.fin.aw .hall{gap:5px 20px}.pn{display:none}}
-@media(max-width:699px) and (max-height:640px){.fin .gold,.fin.aw .gold{width:11vh}.fin .gw,.fin.aw .gw{font-size:11vh}.fin.aw .hall h1{font-size:min(7vh,calc(76vw/(var(--k)*.86)))}}
-.who b.n{flex-wrap:nowrap;gap:0}.pod i,.awd i{flex:none}.pod .av{grid-row:auto}.pod .av i{grid-row:auto;font:inherit;font-size:.95em;line-height:1}
+.score b{padding:6px 0 6px 3px;margin:-6px 0}
+@media(max-width:699px) and (max-height:640px){.fin.aw .kick{font-size:17px}.fin.aw .hall{gap:5px}.fin.aw .pod li{padding:3px 11px}.fin .gold,.fin.aw .gold{width:10vh}.fin .gw,.fin.aw .gw{font-size:11vh}.fin.aw .hall h1{font-size:min(7vh,calc(76vw/(var(--k)*.86)))}}
+.who b.n{flex-wrap:nowrap;gap:0}.pod i,.awd i{flex:none}
 @media(max-width:699px){.who .coins u.o{display:none}.fin .pn{display:none}.fin.aw .gold{width:13vh}.fin.aw .gw{font-size:13vh}.awd li{white-space:nowrap;overflow:hidden}.awd li span{overflow:hidden;text-overflow:ellipsis}}
 @media(max-height:520px) and (min-width:600px){.stage:has(.qr) .av{display:none}}
 </style></head><body>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
-<script src="qr.js"></script><script src="songs.js"></script>
+<script src="qr.js"></script><script src="songs.js"></script><script src="icons.js"></script>
 <script>
 {
 const app=document.getElementById('app'),dlg=document.getElementById('dlg'),KEY='gramola1';
@@ -226,21 +226,22 @@ const CATS=[['esp','Pop y rock español'],['indie','Indie español'],['clasicos'
 const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||c[0]==='infantil'?'songs':'bso'])),KINDS=['songs','bso'],LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198;
 /* hasta la canción 1198, las partidas guardadas tenían Navidad y no Infantil. Las canciones con x están retiradas: solo cuentan en esas partidas */
 const ofKind=(k,n=V1+1)=>CATS.filter(c=>KIND[c[0]]===k&&c[0]!==(n>V1?'navidad':'infantil')),DEF=k=>ofKind(k).map(c=>c[0]).filter(c=>c!=='infantil');
-/* iconos de equipo: en los enlaces van por posición, así que los nuevos siempre al final. Los primeros son los de serie */
-const EMO='🦊 🐻 🐸 🦁 🐼 🐙 🦄 🐧 🐵 🐯 🐨 🐷 🐮 🐶 🐱 🐰 🐭 🐔 🦉 🦅 🦆 🐺 🐗 🐴 🐝 🦋 🐞 🐢 🐍 🦖 🐬 🐳 🦈 🦀 🐌 🦩 🎸 🥁 🎷 🎺 🎻 🎹 🎤 🎧 📻 🪩 💿 🎵 😎 🤠 🥳 🤪 🤓 😈 👻 💀 👽 🤖 🤡 👑 🧙 🧛 🧜 🦸 🥷 🧑‍🚀 🎅 👵 👴 👶 💃 🕺 🍕 🍔 🌮 🍟 🍩 🍦 🥑 🍋 🍓 🍉 🥐 🍺 🍷 🍹 ☕ 🥘 ⚽ 🏀 🎾 🎳 🎲 🎮 🚀 🚗 🛵 ⛵ 🏝️ 🌈 ⭐ 🔥 ⚡ 💎 🌵 🌻 ❤️ 💣'.split(' ');
+/* iconos de equipo (icons.js): en los enlaces van por posición */
+const EMO=ICONS.map(x=>x[0]),FIRST=['fox','octopus','pirate-captain','guitar','unicorn','vintage-robot','tiger','ghost','pineapple','rocket','penguin','clown'],TINT=['#d3392a','#0f6670','#6d42b8','#b8620a','#b0276b','#3b5bc0'];
+{const d=document.createElement('div');d.hidden=true;d.innerHTML='<svg>'+ICONS.map(x=>`<symbol id="i-${x[0]}" viewBox="-85 -85 682 682"><path fill="currentColor" d="${x[3]}"/></symbol>`).join('')+'</svg>';document.body.append(d)}
 const LV={n:'Fácil',p:'Pro',e:'Experto'},LVT={n:2,p:5,e:3},MAX=5;
 const DEC={3:'#6f5b4a',4:'#6f5b4a',5:'#8f4d28',6:'#c04a16',7:'#8d6500',8:'#b0276b',9:'#6d42b8',0:'#3b5bc0',1:'#1b78a8',2:'#4a7a1e'};
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
-const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n',e:EMO[0]},{n:'Equipo 2',l:'n',e:EMO[1]}],cats:DEF('songs'),goal:10,secs:30,len:5,mode:'full',v8:1,v2:1,v3:1,v4:1,v5:1,v6:1,v7:1,kind:'songs',lang:'all',here:WEB},used:[],g:null});
+const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n',e:FIRST[0]},{n:'Equipo 2',l:'n',e:FIRST[1]}],cats:DEF('songs'),goal:10,secs:30,len:5,mode:'full',v8:1,v2:1,v3:1,v4:1,v5:1,v6:1,v7:1,kind:'songs',lang:'all',here:WEB},used:[],g:null});
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
-/* al abrir un enlace se conservan las fotos (por nombre de equipo), el palmarés y las frases ya dichas, que no viajan en él */
-const load=d=>{if(valid(d)){const o=S;S=d;S.pal=S.pal||o.pal;S.sd=S.sd||o.sd;for(const t of S.cfg.teams)if(!t.p){const q=o.cfg.teams.find(x=>x.p&&x.n===t.n);if(q)t.p=q.p}mend()}};
+/* al abrir un enlace se conservan el palmarés y las frases ya dichas, que no viajan en él */
+const load=d=>{if(valid(d)){const o=S;S=d;S.pal=S.pal||o.pal;S.sd=S.sd||o.sd;mend()}};
 /* una partida guardada puede traer canciones que ya no están en la lista, o el reloj vencido con la página cerrada */
 function mend(){const g=S.g,k=S.cfg;
-  for(const t of k.teams)if(!EMO.includes(t.e))t.e=EMO.find(e=>!k.teams.some(x=>x.e===e));
+  for(const t of k.teams)if(!EMO.includes(t.e)){t.e=FIRST.find(e=>!k.teams.some(x=>x.e===e));delete t.p}
   if(!k.v8){k.v8=1;if(S.view!=='play')k.len=5}
   if(!k.v2){k.v2=1;if(CATS.every(c=>c[0]==='indie'||k.cats.includes(c[0])))k.cats.push('indie')}
   if(!k.v4&&S.view!=='play'){k.v4=1;delete k.by;delete k.rnd;k.cats=CATS.map(c=>c[0]);if(WEB)k.secs=30}
@@ -399,8 +400,9 @@ function tick(){
 setInterval(tick,200);
 
 /* ---------- pantalla ---------- */
-/* icono del equipo: foto o emoji. t puede ser el equipo de la partida o el de los ajustes */
-const ava=t=>{const i=G()?.teams.indexOf(t)??-1,c=i<0?t:S.cfg.teams[i]||t;return `<span class="av" aria-hidden="true">${c.p?`<img src="${esc(c.p)}" alt="">`:`<i>${c.e||EMO[Math.max(0,i)]}</i>`}</span>`};
+/* icono del equipo, con el color de su puesto. t puede ser el equipo de la partida o el de los ajustes */
+const pict=(e,c)=>`<svg class="av" style="background:${c}" aria-hidden="true"><use href="#i-${e}"/></svg>`,tint=i=>TINT[Math.max(0,i)%6];
+const ava=t=>{const g=G()?.teams.indexOf(t)??-1,i=g<0?S.cfg.teams.indexOf(t):g;return pict((S.cfg.teams[i]||t).e||FIRST[0],tint(i))};
 const nm=t=>ava(t)+esc(t.n);
 const sleeve=(s,k='')=>`<div class="sleeve ${k}" style="background:${DEC[Math.floor(s.y/10)%10]}"><b>${s.y}</b><div><span>${esc(s.t)}</span><em>${esc(s.a)}</em></div></div>`;
 const url=()=>{const s=song();return G().full?'https://open.spotify.com/track/'+s.id:'https://p.scdn.co/mp3-preview/'+s.p};
@@ -550,7 +552,7 @@ function fields(f,d,v=8){const ix=(L,v)=>L.indexOf(v),is=v=>f(v?1:0,2)===1,big=v
   const K=ofKind(C.kind,H.n).map(x=>x[0]);C.cats=is(K.every(x=>c.cats.includes(x)))?K:K.filter(x=>is(c.cats.includes(x)));if(is(c.y0!=null)){C.y0=Y0+f(c.y0-Y0,81);C.y1=Y0+f(c.y1-Y0,81)}
   C.goal=GOALS[f(ix(GOALS,c.goal),5)];C.secs=SECS[f(ix(SECS,c.secs),4)];C.mode=is(c.mode==='full')?'full':'clip';C.here=is(c.here);const w=f(c.wide===undefined?0:c.wide?2:1,3);if(w)C.wide=w===2;if(v<6){const n=f(ix(LENS,c.len||30),3);if(n)C.len=LENS[n]}else{if(is((c.len||30)!==30))C.len=1+f(c.len-1,30);if(C.more=is(c.more))H.x=f(g.x||0,30)}
   const N=f(g.teams.length-1,12)+1;H.teams=Array.from({length:N},(_,i)=>{const t=g.teams[i],o={l:NIV[f(ix(NIV,t.l),3)],f:f(t.f,6),c:[],n:'Equipo '+(i+1)};
-    if(is(t.n!==o.n)){const q=[...t.n],m=f(q.length,61);o.n='';let up=true;for(let j=0;j<m;j++){const h=q[j]||'',lo=h.toLowerCase(),big=is((lo!==h&&lo.toUpperCase()===h)!==up)?!up:up,k=big?lo:h,z=f((LET.findIndex(x=>k&&x.includes(k))+4)%4,4);let ch;if(z===3)ch=String.fromCodePoint(f(k.codePointAt(0),1114112));else ch=LET[z][f(LET[z].indexOf(k),LET[z].length)];o.n+=big?ch.toUpperCase():ch;up=ch===' '}}if(v>7){const q=c.teams?.[i]?.e;o.e=EMO[is(q!==EMO[i])?f(ix(EMO,q),128):i]}return o});
+    if(is(t.n!==o.n)){const q=[...t.n],m=f(q.length,61);o.n='';let up=true;for(let j=0;j<m;j++){const h=q[j]||'',lo=h.toLowerCase(),big=is((lo!==h&&lo.toUpperCase()===h)!==up)?!up:up,k=big?lo:h,z=f((LET.findIndex(x=>k&&x.includes(k))+4)%4,4);let ch;if(z===3)ch=String.fromCodePoint(f(k.codePointAt(0),1114112));else ch=LET[z][f(LET[z].indexOf(k),LET[z].length)];o.n+=big?ch.toUpperCase():ch;up=ch===' '}}if(v>7){const q=c.teams?.[i]?.e;o.e=is(q!==FIRST[i])?EMO[f(ix(EMO,q),128)]:FIRST[i]}return o});
   H.turn=f(g.turn,N);H.round=big(g.round);
   const O=order(H,C),T=big(d.out);if(T>O.length)throw 0;d.ids=O.slice(0,T);for(const i of d.ids){const o=f(g.teams.findIndex(t=>t.c.includes(i))+1,N+1);if(o)H.teams[o-1].c.push(i)}
   for(const t of H.teams)t.c.sort((a,b)=>byId[a].y-byId[b].y);
@@ -588,7 +590,7 @@ function short(x){const old=x[0]==='2',N=old?10:12;const s=x.slice(3),b=[...s].f
 function unpack(x){try{const d='468'.includes(x[0])?untiny(x):'23579'.includes(x[0])?short(x):JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),full=Object.fromEntries(SONGS.map(s=>[s.id.slice(0,4),s.id])),n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,flags=o=>({t:!!o?.t,a:!!o?.a,y:!!o?.y});
   const c=d.cfg,q=d.g,lv=l=>LVT[l]?l:'n',name=t=>String(t).slice(0,60);if(!q||!['play','end'].includes(d.view)||!q.teams.length||q.teams.length>12)return null;
   const teams=q.teams.map(t=>({n:name(t.n),l:lv(t.l),c:t.c.map(i=>full[i]).filter(Boolean),f:n(t.f,0,MAX,0)})),k=teams.length,used=(String(d.used).match(/.{4}/g)||[]).map(i=>full[i]).filter(Boolean);
-  const cfg={...fresh().cfg,teams:c.teams.map((t,i)=>({n:name(t.n),l:lv(t.l),e:EMO.includes(t.e)?t.e:EMO[i]})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)||(!c.kind&&KIND[z]==='bso')),kind:c.kind==='bso'?'bso':'songs',lang:LANGS.some(l=>l[0]===c.lang)?c.lang:'all',goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;cfg.len=n(c.len,1,30,30);if(c.more)cfg.more=true;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
+  const cfg={...fresh().cfg,teams:c.teams.map((t,i)=>({n:name(t.n),l:lv(t.l),e:EMO.includes(t.e)?t.e:FIRST[i]})),cats:CATS.map(z=>z[0]).filter(z=>c.cats.includes(z)||(!c.kind&&KIND[z]==='bso')),kind:c.kind==='bso'?'bso':'songs',lang:LANGS.some(l=>l[0]===c.lang)?c.lang:'all',goal:n(c.goal,1,50,10),secs:n(c.secs,0,600,60),mode:c.mode==='full'?'full':'clip',here:!!c.here};if(typeof c.wide==='boolean')cfg.wide=c.wide;cfg.len=n(c.len,1,30,30);if(c.more)cfg.more=true;if(n(c.y0,Y0,Y1-5,0)&&n(c.y1,c.y0+5,Y1,0)){cfg.y0=c.y0;cfg.y1=c.y1}
   const turn=n(q.turn,0,k-1,0),L=teams[turn].c.length,g={teams,turn,round:n(q.round,1,999,1),song:full[q.song]||null,seen:full[q.seen]||null,x:n(q.x,0,29,0),phase:PHASES.includes(q.phase)?q.phase:'listen',pos:n(q.pos,0,L,null),st:(q.st||[]).filter(s=>n(s.t,0,k-1,-1)>=0&&n(s.pos,0,L,-1)>=0).map(s=>({t:s.t,pos:s.pos})),pick:n(q.pick,0,k-1,null),m:flags(q.m),m2:flags(q.m2),pass:(q.pass||[]).filter(z=>n(z,0,k-1,-1)>=0),end:null,left:q.left===null?null:Math.min(600000,Math.max(0,+q.left||0)),full:!!q.full,wait:!!q.wait&&!!cfg.here&&WEB,peek:false,lost:!!q.lost,win:Array.isArray(q.win)?q.win.filter(z=>n(z,0,k-1,-1)>=0):null};
   if(g.pos===null&&!['listen','place'].includes(g.phase))g.phase='listen';if(d.view==='end'&&!g.win?.length)return null;
   if(q.n){g.seed=q.seed;g.n=q.n;g.deck=order(g,cfg).filter(i=>!used.includes(i)).reverse()}else g.deck=shuffle(SONGS.filter(s=>!s.x&&suits(s,cfg)&&!used.includes(s.id)).map(s=>s.id));return{v:1,at:Date.now(),view:d.view,cfg,used,g}}catch(e){return null}}
@@ -653,10 +655,10 @@ function heard(id){hush();lab();const g=G();if(g?.song!==id||!g.wait)return;g.wa
 function sound(from){hush();const id=G().song,x=aud=new Audio(url());if(from){x.muted=true;x.onloadedmetadata=()=>{x.currentTime=from};x.onseeked=()=>{x.muted=false}}x.ontimeupdate=()=>{if(aud!==x||x.muted)return;const n=Math.min(dur(),x.duration||30),e=document.getElementById('lc');if(e)e.textContent=Math.max(0,Math.ceil(n-x.currentTime));if(dur()<30&&x.currentTime>=dur())heard(id)};x.onplay=x.onpause=lab;x.onended=()=>{if(aud===x)heard(id)};const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){act.back();g.left=null}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
 const act={
  play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(S.view==='end'){if(aud)aud.paused?aud.play():aud.pause();else hymn();return}if(!aud||aud.ended)sound();else aud.paused?aud.play():aud.pause()},peek(){G().peek=!G().peek},
- add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n',e:EMO.find(e=>!t.some(x=>x.e===e))})},
+ add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n',e:FIRST.find(e=>!t.some(x=>x.e===e))})},
  del(i){S.cfg.teams.splice(+i,1)},
  kind(k){const c=S.cfg;if(c.kind===k)return;c.kind=k;c.cats=DEF(k);delete c.y0;delete c.y1},lang(k){S.cfg.lang=k},
-emo(v){const t=S.cfg.teams[+dlg.dataset.i];t.e=EMO[+v];delete t.p},
+emo(v){const t=S.cfg.teams[+dlg.dataset.i];t.e=EMO[+v]},
  cat(k){const c=S.cfg.cats,i=c.indexOf(k);i<0?c.push(k):c.splice(i,1)},
  all(){act.none();S.cfg.cats.push(...ofKind(S.cfg.kind).map(c=>c[0]))},none(){S.cfg.cats=S.cfg.cats.filter(c=>KIND[c]!==S.cfg.kind)},
  take(){load(offer);offer=null;hist=[];viewT=null},keep(){offer=null},
@@ -700,9 +702,7 @@ function glossary(){const b=S.cfg.kind==='bso',L=SONGS.filter(s=>!s.x&&KIND[s.c]
     dlg.querySelector('#gn').textContent=r.length===L.length?'':r.length?plural(r.length,'resultado','resultados'):'Ninguna canción coincide.';
     dlg.querySelector('#gl').innerHTML=r.map(s=>`<li><b>${s.y}</b><span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span><a href="${esc(s.f)}" target="_blank" rel="noopener" aria-label="Fuente de ${esc(s.t)}">${(s.f.match(/discogs|spotify|youtube|apple|fandom/)||['wikipedia'])[0].replace(/^./,x=>x.toUpperCase())}</a></li>`).join('')};
   q.oninput=show;show();dlg.showModal();dlg.scrollTop=0;q.blur()}
-function icons(i){const T=S.cfg.teams,t=T[i];dlg.dataset.i=i;dlg.className='icons';dlg.innerHTML=`<h2>${ava(t)}<span>Icono de ${esc(t.n.trim()||'Equipo '+(i+1))}</span></h2><div class="row"><label class="foto line">${svg('<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>')}<span>${t.p?'Cambiar la foto':'Usar una foto'}</span><input type="file" accept="image/*" id="ph1"></label><button data-d="close" class="line">Cancelar</button></div><p class="note" id="pf" role="status">${WEB?'La foto se queda en este dispositivo. Si seguís la partida en otro con el enlace, saldrá el emoji.':'La foto se guarda con la partida en tu cuenta.'}</p><div class="emos">${EMO.map((e,k)=>{const u=T.some((x,j)=>j!==i&&!x.p&&x.e===e);return btn('emo:'+k,e,!t.p&&t.e===e?'on':'',`aria-label="${e}${u?', ya lo tiene otro equipo':''}" ${u?'disabled':''}`)}).join('')}</div>`;dlg.showModal();dlg.scrollTop=0}
-/* la foto se recorta en cuadrado y se reduce: así cabe en el navegador */
-dlg.addEventListener('change',e=>{const f=e.target.id==='ph1'&&e.target.files[0];if(!f)return;const t=S.cfg.teams[+dlg.dataset.i],bad=()=>{const n=dlg.querySelector('#pf');if(n)n.textContent='No se ha podido abrir esa imagen. Probad con otra.'},R=new FileReader();R.onerror=bad;R.onload=()=>{const i=new Image();i.onerror=bad;i.onload=()=>{try{const q=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff6e6';x.fillRect(0,0,256,256);x.drawImage(i,(i.naturalWidth-q)/2,(i.naturalHeight-q)/2,q,q,0,0,256,256);t.p=c.toDataURL('image/jpeg',.82);dlg.close();commit()}catch(z){bad()}};i.src=R.result};R.readAsDataURL(f)});
+function icons(i){const T=S.cfg.teams,t=T[i];dlg.dataset.i=i;dlg.className='icons';let g='';dlg.innerHTML=`<h2>${ava(t)}<span>Icono de ${esc(t.n.trim()||'Equipo '+(i+1))}</span></h2>${ICONS.map(([e,n,q],k)=>{const u=T.some((x,j)=>j!==i&&x.e===e),h=q===g?'':(g?'</div>':'')+`<h3>${g=q}</h3><div class="emos">`;return h+btn('emo:'+k,pict(e,tint(i)),t.e===e?'on':'',`aria-label="${n}${u?', ya lo tiene otro equipo':''}" title="${n}" ${u?'disabled':''}`)}).join('')}</div><p class="note">Iconos de Lorc, Delapouite, Caro Asercion, Skoll, Zajkonur, Sparker, Faithtoken, DarkZaitzev, Cathelineau y Carl Olsen, de <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>. Recoloreados.</p><div class="row foot"><button data-d="close" class="big">Cerrar</button></div>`;dlg.showModal();dlg.scrollTop=0}
 const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(ac.state==='suspended')ac.resume();
   if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.onrelease=()=>lock=null}).catch(()=>{});
