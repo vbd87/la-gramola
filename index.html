@@ -119,6 +119,7 @@ a.big{display:inline-flex;align-items:center;border-radius:12px;font-weight:800;
 .wide .track{flex:1;min-height:78px;container-type:size}.wide .track .sleeve{flex:1 1 0;min-width:82px;max-width:180px;height:auto;max-height:230px;padding:9px}.wide .track .sleeve b{font-size:clamp(21px,2vw,30px)}
 .wide .many .sleeve{min-width:70px;padding:6px}.wide .many .sleeve b{font-size:20px}.wide .many .sleeve span{font-size:12px}
 .wide .many .sleeve{min-width:72px}
+.wide .lots .sleeve{min-width:64px;padding:5px}.wide .lots .sleeve b{font-size:18px}.wide .lots .sleeve span,.wide .lots .sleeve em{font-size:11px}
 .wide .gap{height:auto;max-height:230px;flex-basis:40px;margin:0 4px}.wide .wrap .gap:not(.off,.set,.st){flex-basis:28px;margin:0 2px}.wide .wrap .gap.set{flex-basis:96px;margin:0 2px}.wide .gap.hot{flex-basis:84px}.wide .gap.set{flex-basis:112px}.wide .gap.set .disc{width:min(100px,86cqh);height:min(100px,86cqh)}.wide .gap.st{flex-basis:92px}.wide .gap.off{flex-basis:8px;margin:0}
 @container(max-height:128px){.sleeve{padding:7px 8px!important}.sleeve b{font-size:20px!important}.sleeve span{font-size:12px;-webkit-line-clamp:2}.sleeve em{font-size:12px;margin-top:1px;-webkit-line-clamp:1}}
 @media(max-height:760px){.wide .board{padding:7px 0}.wide .board>p{padding-bottom:4px}.wide .do{padding-bottom:5px;font-size:15px;line-height:1.3}.wide .do.now{padding:5px 10px;margin-bottom:5px}.wide .stage{gap:10px;padding:10px}.wide .stage .txt{gap:9px}.wide .stage h2{font-size:21px}.wide .clock{font-size:48px}}
@@ -181,13 +182,14 @@ const DEC={3:'#5b4636',4:'#5b4636',5:'#7a4a12',6:'#b0480c',7:'#8a5a00',8:'#a81f6
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
-const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:60,mode:'clip',by:true,v2:1,here:WEB},used:[],g:null});
+const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n'},{n:'Equipo 2',l:'n'}],cats:CATS.map(c=>c[0]),goal:10,secs:60,mode:'clip',by:false,v2:1,v3:1,here:WEB},used:[],g:null});
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
 const load=d=>{if(valid(d)){S=d;mend()}};
 /* una partida guardada puede traer canciones que ya no están en la lista, o el reloj vencido con la página cerrada */
 function mend(){const g=S.g,k=S.cfg;
   if(!k.v2){k.v2=1;if(CATS.every(c=>c[0]==='indie'||k.cats.includes(c[0])))k.cats.push('indie')}
+  if(!k.v3&&S.view!=='play'){k.v3=1;k.by=false}
   S.used=S.used.filter(i=>byId[i]);if(!g)return;
   let ch=false;g.deck=g.deck.filter(i=>byId[i]);
   for(const t of g.teams){const c=t.c.filter(i=>byId[i]);const o=[...c].sort((a,b)=>byId[a].y-byId[b].y);if(o.join()!==t.c.join())ch=true;t.c=o}
@@ -252,11 +254,12 @@ function outcome(){
   if(!coop()&&a.l==='n'){if(g.m.t&&g.m.a)r.tok++;if(S.cfg.by&&g.m.y)r.tok++;r.tok=Math.min(r.tok,Math.max(0,MAX-a.f))}
   if(coop()&&r.win===null)r.tok=-1;
   r.lines.push(r.win===g.turn?'La carta es para '+a.n+'.':r.win!==null?'Carta robada: es para '+g.teams[r.win].n+'.':ok?'Bien colocada, pero falta acertar '+(a.l==='e'?'título, artista y año':'título y artista')+'.':'La carta se descarta.');
+  if(r.st&&r.win===r.st.t&&g.teams[r.win].l!=='n'){r.back=true;r.lines.push('Recupera la ficha del robo.')}
   if(r.tok>0)r.lines.push('Más '+plural(r.tok,'ficha','fichas')+' para '+a.n+'.');
   if(r.tok<0)r.lines.push('Perdéis una ficha.');
   for(const s of g.st)if(r.win!==s.t)r.lines.push(g.teams[s.t].n+' pierde la ficha del robo: '+(ok?'la carta estaba bien puesta':r.st===s?'le faltaba decir '+(g.teams[s.t].l==='e'?'título, artista y año':'título y artista'):'ese hueco tampoco era')+'.');
   return r}
-function apply(){const g=G(),r=outcome();cur().f+=r.tok;if(r.win!==null)insert(g.teams[r.win],g.song);
+function apply(){const g=G(),r=outcome();cur().f+=r.tok;if(r.back)g.teams[r.win].f++;if(r.win!==null)insert(g.teams[r.win],g.song);
   if(r.win!==null&&g.teams[r.win].c.length>=S.cfg.goal){finish();g.win=[r.win];g.lost=false;return}
   if(coop()&&cur().f<=0){finish();g.lost=true;return}
   g.turn=(g.turn+1)%g.teams.length;g.round++;newSong()}
@@ -293,12 +296,12 @@ ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<p class="note">${c.tea
 <section><h3>Entre qué años jugáis</h3><p><b id="yt" role="status">${yearText()}</b>, <span data-total>${total()}</span></p>
 <div class="years"><i id="yb" style="${yearBar()}"></i><input type="range" id="ya" data-yr="0" min="${Y0}" max="${Y1}" step="5" value="${span()[0]}" aria-label="Desde el año"><input type="range" id="yz" data-yr="1" min="${Y0}" max="${Y1}" step="5" value="${span()[1]}" aria-label="Hasta el año"></div><div class="scale" aria-hidden="true"><span>1945</span><span>1965</span><span>1985</span><span>2005</span><span>2025</span></div>
 <div class="chips">${[[Y0,Y1,'Todos'],[1960,1980,'De 1960 a 1980'],[1980,2000,'De 1980 a 2000'],[1980,2010,'De 1980 a 2010'],[2000,Y1,'Desde 2000']].map(([a,b,t])=>chip('years:'+a+'-'+b,span()[0]===a&&span()[1]===b,t)).join('')}</div></section>
-<section><h3>Cartas para ganar</h3><div class="chips">${[5,7,10].map(v=>chip('goal:'+v,c.goal===v,v)).join('')}</div></section>
+<section><h3>Cartas para ganar</h3><div class="chips">${[5,7,10,15,20].map(v=>chip('goal:'+v,c.goal===v,v)).join('')}</div><p class="note">${c.goal===10?'Diez es la cifra del juego original.':c.goal>10?'Partida larga: con diez cartas ya suele durar una media hora.':'Partida corta. En el juego original son diez.'}</p></section>
 <section><h3>Tiempo por canción</h3><div class="chips">${[[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Sin tiempo']].map(([v,t])=>chip('secs:'+v,c.secs===v,t)).join('')}</div></section>
 <section><h3>Dónde suena la canción</h3><div class="chips">${chip('here:0',!c.here,'En otro móvil, con QR')}${chip('here:1',c.here,'En este dispositivo')}</div>${c.here?'<p class="note">Sin QR: un botón abre un fragmento de 30 segundos en otra pestaña, sin título ni artista. Le dais al play y volvéis al juego.</p>'.replace(/.*/s,m=>WEB?'<p class="note">Sin QR: suena aquí mismo un fragmento de 30 segundos, sin título ni artista.</p>':m):''}</section>
 ${c.here?'':`<section><h3>Qué abre el QR</h3><div class="chips">${chip('mode:clip',c.mode==='clip','Fragmento a ciegas')}${chip('mode:full',c.mode==='full','Canción en Spotify')}</div><p class="note">${c.mode==='clip'?'Suenan 30 segundos y no aparece ni el título ni el artista. Quien escanea también puede robar.':'Suena entera, pero quien escanea ve el título. Por eso su equipo no puede robar en ese turno.'}</p></section>`}
 <section><h3>Tablero</h3><div class="chips">${chip('wide:1',wide(),'Todos los equipos a la vez')}${chip('wide:0',!wide(),'Solo quien juega')}</div></section>
-<section><h3>Año exacto</h3><div class="chips">${chip('by',c.by,'Da una ficha extra')}</div></section>
+<section><h3>Año exacto</h3><div class="chips">${chip('by',c.by,'Da una ficha extra')}</div><p class="note">Regla casera: en el juego original el año exacto no da fichas.</p></section>
 <div class="row">${btn('start','Empezar partida','big',few()?'disabled':'')}${btn('rules','Cómo se juega','line')}${WEB?btn('paste','Recuperar una copia','line'):''}</div>${WEB?`<p class="note" style="margin:0">La partida se guarda sola en este navegador. No juguéis en una ventana privada ni borréis los datos de Safari.${navigator.standalone===false?' Lo más seguro en iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.':''}</p>`:''}
 ${few()?'<p class="note" role="alert">No hay canciones suficientes: ampliad los años, elegid más categorías o bajad las cartas para ganar.</p>':''}
 <p class="note" id="saved" style="margin:0">${savedMsg()}</p></div></div>`}
@@ -362,7 +365,7 @@ const gap=i=>{if(!mine||ph==='listen')return '<span class="gap off"></span>';
  if(ph==='reveal'||ph==='say'||(ph==='steal'&&g.pick===null))return '<span class="gap off"></span>';
  return btn('gap:'+i,'+','gap',`data-gap="${i}" aria-label="Hueco ${where(c,i)}"`)};
 for(let i=0;i<=c.length;i++){h.push(gap(i));if(i<c.length)h.push(sleeve(c[i]))}
-return `<section class="board ${w&&mine?'on':''} ${mini?'mini':''}" ${w?`aria-label="Sección de ${esc(t.n)}"`:''}><p>${w?`<b style="font-size:19px">${esc(t.n)}${leads(v)?'<span class="lead">Va ganando</span>':''}</b>`:`<b>Línea de ${esc(t.n)}</b>`}<span class="row">${w?tok(t)+(t.l==='n'?'':`<span>${LV[t.l]}</span>`):mine?'':btn('view:'+g.turn,'Volver a '+esc(cur().n),'big','style="min-height:44px;font-size:15px;padding:6px 14px"')}${t.f>=3&&!coop()&&ph!=='reveal'?btn('buy:'+v,'3 fichas por 1 carta','','style="padding:4px 12px;min-height:40px;font-size:14px"'):''}<span class="cnt"><b>${c.length}</b> de ${S.cfg.goal} cartas, ${miss(t)}</span></span></p>${w?team(v):''}${mini?'':`<div class="track ${c.length>6?'many':''} ${c.length>3?'wrap':''} ${c.length>3&&g.teams.length<3?'duo':''}" ${mine||!w?'id="track"':''} data-k="${v}">${h.join('')}</div>`}</section>`}
+return `<section class="board ${w&&mine?'on':''} ${mini?'mini':''}" ${w?`aria-label="Sección de ${esc(t.n)}"`:''}><p>${w?`<b style="font-size:19px">${esc(t.n)}${leads(v)?'<span class="lead">Va ganando</span>':''}</b>`:`<b>Línea de ${esc(t.n)}</b>`}<span class="row">${w?tok(t)+(t.l==='n'?'':`<span>${LV[t.l]}</span>`):mine?'':btn('view:'+g.turn,'Volver a '+esc(cur().n),'big','style="min-height:44px;font-size:15px;padding:6px 14px"')}${t.f>=3&&!coop()&&ph!=='reveal'?btn('buy:'+v,'3 fichas por 1 carta','','style="padding:4px 12px;min-height:40px;font-size:14px"'):''}<span class="cnt"><b>${c.length}</b> de ${S.cfg.goal} cartas, ${miss(t)}</span></span></p>${w?team(v):''}${mini?'':`<div class="track ${c.length>6?'many':''} ${c.length>9?'lots':''} ${c.length>3?'wrap':''} ${c.length>3&&c.length<10&&g.teams.length<3?'duo':''}" ${mine||!w?'id="track"':''} data-k="${v}">${h.join('')}</div>`}</section>`}
 
 function end(){const g=G(),w=g.win.map(k=>g.teams[k]);return `<header><h2>La Gramola</h2>${hist.length?btn('undo','Deshacer'):''}</header><div class="stage" style="grid-template-columns:minmax(0,1fr);flex:none"><div class="txt"><h2>${g.lost?'Os habéis quedado sin fichas':w.length>1?'Empate entre '+w.map(t=>esc(t.n)).join(' y '):'¡Victoria de '+esc(w[0].n)+'!'}</h2><p style="font-size:18px">${coop()?plural(w[0].c.length,'carta','cartas')+' en la línea, en '+plural(g.round,'ronda','rondas')+'.':g.teams.map(t=>esc(t.n)+': '+t.c.length).join(' · ')}</p><div class="row">${btn('start','Otra partida igual','big')}${btn('setup','Cambiar ajustes','line')}</div></div></div>
 ${g.teams.map(t=>`<section class="board"><p><b>${esc(t.n)}</b><span>${plural(t.c.length,'carta','cartas')}</span></p><div class="track" style="gap:10px">${cards(t).map(s=>sleeve(s)).join('')}</div></section>`).join('')}`}
@@ -485,7 +488,7 @@ const act={
 function fitsShift(t,y,pos){let k=t.c.findIndex(c=>byId[c].y>y);if(k<0)k=t.c.length;return{at:k,pos:k<pos?pos+1:pos}}
 const RULES=`<h2>Cómo se juega</h2><p>Gana quien antes reúna las cartas acordadas, bien ordenadas por año. Empezáis con una carta cada uno y arranca quien tenga la más antigua.</p>
 <h3>Cada turno</h3><ul><li>El equipo siguiente escanea el QR con un móvil y pone la canción. Cuando suene, tocad el botón del tiempo.</li><li>Quien juega arrastra el disco al hueco donde cree que va, o toca el + de ese hueco: antes, después o entre dos años.</li><li>Al confirmar, dice en voz alta título, artista y año.</li><li>Los demás deciden si roban.</li><li>Se descubre la canción. Si está bien colocada, la carta es vuestra. Si dos cartas son del mismo año, vale a ambos lados.</li></ul>
-<h3>Robar</h3><ul><li>Se roba cuando otro equipo ya ha confirmado su posición y antes de descubrir la canción.</li><li>Si creéis que se equivoca, gastad una ficha y marcad en su línea el hueco correcto.</li><li>Si su posición era mala y la vuestra buena, os lleváis la carta a vuestra línea.</li><li>Si su posición era buena, la carta es suya. La ficha se pierde siempre, acertéis o no.</li></ul>
+<h3>Robar</h3><ul><li>Se roba cuando otro equipo ya ha confirmado su posición y antes de descubrir la canción.</li><li>Si creéis que se equivoca, gastad una ficha y marcad en su línea el hueco correcto.</li><li>Si su posición era mala y la vuestra buena, os lleváis la carta a vuestra línea.</li><li>Si su posición era buena, la carta es suya. En el nivel Normal la ficha se gasta aunque acertéis. En Pro y Experto la recuperáis si el robo sale bien.</li></ul>
 <h3>Fichas</h3><ul><li>Ganáis una si en vuestro turno decís título y artista, aunque coloquéis mal el disco. El máximo es cinco.</li><li>Con el ajuste de año exacto, clavarlo da otra ficha.</li><li>Una ficha sirve para cambiar de canción en vuestro turno, o para intentar robar en el de otro.</li><li>Tres fichas se cambian por una carta que entra directa en vuestra línea.</li></ul>
 <h3>Niveles</h3><ul><li>Normal: basta con colocar bien. Empieza con dos fichas.</li><li>Pro: también título y artista. Cinco fichas, sin ganar más.</li><li>Experto: también el año exacto. Tres fichas, sin ganar más.</li></ul>
 <h3>El año</h3><p>Cuenta el año en que se publicó por primera vez la versión que suena, en single o en disco. No vale el de una remasterización ni el que muestre Spotify.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>`;
