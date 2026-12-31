@@ -154,7 +154,7 @@ a.big,a.line{display:inline-flex;align-items:center;border-radius:12px;font-weig
 .intro{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center;max-width:980px;width:100%;margin:auto;color:var(--paper)}
 .intro h1{font-size:clamp(38px,6.4vw,66px)}.intro .go{display:grid;gap:12px;margin-top:24px}
 .intro .go button{min-height:64px;font-size:19px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 18px}.intro .go svg{width:28px;height:28px}.intro .go button.text{min-height:44px;font-size:16px;background:none;color:var(--paper);display:block;text-align:center;text-decoration:underline;text-underline-offset:3px}
-.intro .go button small{display:block;font-size:14px;font-weight:600}.intro .note{color:var(--paper)}
+.mus{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--deep);color:var(--paper);box-shadow:inset 0 0 0 1.5px #ffffff2e}.mus[aria-pressed=false]{opacity:.65}.intro>.mus{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));right:16px}.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}.fila .fs{margin:0}.fila:empty{display:none}.intro .go button small{display:block;font-size:14px;font-weight:600}.intro .note{color:var(--paper)}
 @media(max-width:640px){.intro{grid-template-columns:minmax(0,1fr);gap:18px;padding:8px 2px}.intro h1,.intro .sub{text-align:center}.intro .go{margin-top:16px}}
 .link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}.link button{display:inline-flex;gap:8px;align-items:center;background:var(--yel);min-height:46px;padding:6px 14px}
 dialog.alert{width:100%;max-width:none;margin:auto 0 0;border-radius:28px 28px 0 0;padding:30px 24px calc(28px + env(safe-area-inset-bottom));background:var(--yel);max-height:94dvh;animation:up .35s cubic-bezier(.2,1,.4,1)}
@@ -298,9 +298,9 @@ header .how{flex:none;min-height:44px;color:var(--ink)}header h2{white-space:now
 {
 const app=document.getElementById('app'),dlg=document.getElementById('dlg'),KEY='gramola1';
 const CATS=[['esp','Pop español'],['indie','Indie español'],['clasicos','Clásicos españoles'],['rock','Rock internacional'],['pop','Pop internacional'],['disco','Disco y baile'],['latino','Latino'],['actual','Éxitos recientes'],['navidad','Navidad'],['disney','Disney'],['dibujos','Dibujos y animación'],['cine','Películas'],['series','Series'],['score','Sin letra'],['infantil','Niños y adolescentes'],['rocke','Rock español'],['metal','Rock clásico y metal']];
-const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],/* 'list': listas de Spotify, solo fuera de Claude */isL=()=>S.cfg.kind==='list',LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102,V5=2499,V6=8305;
+const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],/* 'list': listas de Spotify, solo fuera de Claude */isL=()=>S.cfg.kind==='list',LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102,V5=2499,V6=8305,V7=8389;
 /* x:1, x:2 y z:1 son canciones retiradas: siguen dentro solo para las partidas guardadas antes de retirarlas. k:1 es una canción de otra categoría que también conocen los menores de 15 */
-const gone=(s,n=SONGS.length)=>s.z&&n>V5?true:s.v&&n>V6||s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
+const gone=(s,n=SONGS.length)=>s.q&&n>V7?true:s.w&&n>V7?false:s.z&&n>V5?true:s.v&&n>V6||s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
 /* r:1 pasa una canción a Rock español, pero no en las partidas guardadas antes de que existiera la categoría (hasta la canción 1972) */
 const catOf=(s,n=SONGS.length)=>s.r&&n>V3?'rocke':s.c;
 /* e:[...] son las otras categorías en las que también sale, sin contar en las partidas guardadas antes (hasta la canción 2102) */
@@ -398,7 +398,7 @@ const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n',e:FIRST[0],k:
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null,late=false;
 const valid=d=>!!(d&&d.v===1&&d.cfg&&Array.isArray(d.cfg.teams)&&Array.isArray(d.cfg.cats)&&Array.isArray(d.used));
 /* al abrir un enlace se conservan el palmarés y las frases ya dichas, que no viajan en él */
-const load=d=>{if(valid(d)){const o=S;S=d;S.pal=S.pal||o.pal;S.sd=S.sd||o.sd;S.mine=S.mine||o.mine;S.lx=S.lx||o.lx;alta(S.lx);
+const load=d=>{if(valid(d)){const o=S;S=d;S.pal=S.pal||o.pal;S.sd=S.sd||o.sd;S.nomus=o.nomus??S.nomus;S.mine=S.mine||o.mine;S.lx=S.lx||o.lx;alta(S.lx);
   /* al abrir una partida guardada se conserva lo que ya ha sonado en este dispositivo, y lo que no ha sonado sale antes */
   if(Array.isArray(o.used)&&o.used.length){const h=new Set(S.used);S.used=[...o.used.filter(i=>!h.has(i)),...S.used];if(S.g?.deck)S.g.deck=fresher(S.g.deck.slice().reverse())}
   mend()}};
@@ -578,6 +578,22 @@ function tick(){
     if(ms<=0){G().end=null;G().left=0;if(!mayHear())hush();if(dlg.className==='pay')dlg.close();beep(180,.9,'sawtooth');save();if(drag)late=true;else render()}}
 }
 setInterval(tick,200);
+const MUSICA='531b9d7fc05c730851c88386d9a3f5734eb21843';/* In the Mood, Glenn Miller */let mus=null,musB=null,musP=null;
+const quiere=()=>WEB&&!S.nomus&&!document.hidden&&(intro||S.view==='setup');
+const bajaM=()=>musP??=fetch('https://p.scdn.co/mp3-preview/'+MUSICA).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{musP=null});
+/* mezcla el final con el principio y calcula cuánto bajar: siempre queda muy por debajo de una canción normal */
+function bucle(b){const f=Math.floor(b.sampleRate*2),n=b.length-f,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);let q=0;
+  for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=o.getChannelData(c);d.set(a.subarray(0,n));for(let i=0;i<f;i++){const k=i/f*Math.PI/2;d[i]=a[i]*Math.sin(k)+a[n+i]*Math.cos(k)}for(let i=0;i<n;i+=50)q+=d[i]*d[i]}
+  return{o,g:Math.min(.5,.035/Math.sqrt(q/(n/50*b.numberOfChannels)||1))}}
+function calla(){if(!mus)return;const{x,n,v}=mus;mus=null;try{const t=x.currentTime;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.linearRampToValueAtTime(0,t+.5);n.stop(t+.6)}catch(e){}}
+async function fondo(){if(!quiere()){calla();return}
+  if(mus&&mus.x!==ac)calla();if(!ac){bajaM();return}if(mus)return;
+  if(!musB){const a=await bajaM();if(!a||!ac)return;if(!musB)try{musB=bucle(await ac.decodeAudioData(a.slice(0)))}catch(e){return}}
+  if(!quiere()||mus||!ac)return;const x=ac,n=x.createBufferSource(),v=x.createGain(),t=x.currentTime;n.buffer=musB.o;n.loop=true;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(musB.g,t+1.5);n.connect(v).connect(x.destination);n.start();mus={x,n,v}}
+/* al tocar la gramola suena su melodía: la música se aparta un momento */
+const aparta=()=>{if(!mus)return;const{x,v}=mus,t=x.currentTime,g=musB.g;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(g*.2,t,.05);v.gain.setTargetAtTime(g,t+1.3,.4)};
+document.addEventListener('visibilitychange',()=>fondo());for(const e of['touchend','click'])document.addEventListener(e,()=>{if(!quiere())return;if(!ac)despierta();fondo()},{passive:true});
+const ALT=()=>btn('musica','<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="'+(S.nomus?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12')+'"/></svg>','mus',`aria-label="Música de fondo" aria-pressed="${!S.nomus}"`);
 
 /* ---------- pantalla ---------- */
 /* icono del equipo, con el color de su puesto. t puede ser el equipo de la partida o el de los ajustes */
@@ -599,13 +615,13 @@ const ART=v=>{const luz=[...Array(17)].map((_,i)=>{const t=i<3?0:i>13?1:(i-3)/10
 const FSI='<svg viewBox="0 0 24 24" style="width:24px;height:24px;flex:none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 const canFs=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches;
 let intro=WEB,back2=false,toques=0; /* pantalla de inicio, solo fuera de Claude */
-function introView(){const g=S.view==='play'?G():null;return `<div class="intro"><button class="maq" data-a="toca" aria-label="Hacer sonar la gramola">${ART(1)}</button><div><h1 aria-label="La Gramola">${[...'La Gramola'].map((l,i)=>l===' '?' ':`<span aria-hidden="true" style="--i:${i}">${l}</span>`).join('')}</h1><p class="sub" style="margin-top:10px;font-size:18px">Suena una canción y la colocáis por su año entre las que ya tenéis.</p><div class="go">
+function introView(){const g=S.view==='play'?G():null;return `<div class="intro">${WEB?ALT():''}<button class="maq" data-a="toca" aria-label="Hacer sonar la gramola">${ART(1)}</button><div><h1 aria-label="La Gramola">${[...'La Gramola'].map((l,i)=>l===' '?' ':`<span aria-hidden="true" style="--i:${i}">${l}</span>`).join('')}</h1><p class="sub" style="margin-top:10px;font-size:18px">Suena una canción y la colocáis por su año entre las que ya tenéis.</p><div class="go">
 ${g?btn('resume',`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg><span>Seguir con la partida<small>${g.teams.map(t=>nm(t)+': '+plural(t.c.length,'carta','cartas')).join(', ')}</small></span>`,'big'):''}
 ${btn('fresh',`<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg><span>Nueva partida</span>`,g?'':'big')}
 ${!WEB?'':btn('paste',`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM12 11v6M9.500 14.500L12 17l2.500-2.500"/></g></svg><span>Cargar una partida guardada<small>Con el enlace que guardasteis</small></span>`)}
 ${btn('rules','Cómo se juega','text')}</div>${navigator.standalone===false&&!risk?'<p class="note">Para no perder la partida en el iPad: pulsa Compartir, luego «Añadir a pantalla de inicio», y jugad siempre desde ese icono.</p>':''}</div></div>`}
 function setup(){const c=S.cfg;return `
-<div class="setup"><div class="hero"><div><h1>La Gramola</h1><p style="margin-top:12px;font-size:18px">Suena una canción y la colocáis por su año entre las que ya tenéis.</p>${canFs()?btn('full',FSI+(fsOn()?'Salir de pantalla completa':'Pantalla completa'),'fs'):''}</div>
+<div class="setup"><div class="hero"><div><h1>La Gramola</h1><p style="margin-top:12px;font-size:18px">Suena una canción y la colocáis por su año entre las que ya tenéis.</p><div class="fila">${canFs()?btn('full',FSI+(fsOn()?'Salir de pantalla completa':'Pantalla completa'),'fs'):''}${WEB?ALT():''}</div></div>
 ${ART()}<div class="acts">${btn('start','Empezar partida','big')}</div><div class="more">${btn('rules','Cómo se juega')}${btn('home','Volver al inicio')}</div></div>
 <div class="sheet">
 <section><h3>Equipos</h3>${c.teams.map((t,i)=>`<div class="team">${btn('ico:'+i,ava(t),'ico',`aria-label="Icono del equipo ${i+1}: cambiar"`)}<span class="tn"><input id="tn${i}" data-tn="${i}" maxlength="18" autocomplete="off" placeholder="Equipo ${i+1}" aria-label="Nombre del equipo ${i+1}" value="${esc(t.n)}"><button type="button" data-clr="${i}" aria-label="Borrar el nombre del equipo ${i+1}"><span>×</span></button></span><select id="tl${i}" data-tl="${i}" aria-label="Nivel del equipo ${i+1}">${Object.entries(LV).map(([k,v])=>`<option value="${k}" ${t.l===k?'selected':''}>${v}</option>`).join('')}</select>${btn('del:'+i,svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'),'x',`aria-label="Quitar equipo ${i+1}" ${c.teams.length<2?'disabled':''}`)}</div>`).join('')}
@@ -850,7 +866,7 @@ app.innerHTML=top()+stage()+board(v)+(!ot.length?'':wide()?`<div class="others $
 let pop='';if(g.phase==='say'||g.phase==='steal')pop=front();else if(g.phase==='reveal'&&!g.peek){const key=g.song+g.round,first=popped!==key;popped=key;pop=popup(first);if(first&&rolling)setTimeout(startRoll);rolling=false}
 fx=null;if(pop){app.insertAdjacentHTML('beforeend',pop);for(const e of app.children)if(!e.matches('.pop,header'))e.inert=true;const k=g.phase+g.song+(g.pick??'');if(g.phase!=='reveal'&&k!==shown)app.querySelector('.pop .card').classList.add('in');shown=k}else shown=''}
   if(offer&&!intro)app.insertAdjacentHTML('afterbegin',`<div class="offer"><p><b>${WEB?'El enlace trae otra partida':'Hay una partida más reciente en tu cuenta'}</b> (${offer.g.teams.map(t=>esc(t.n)+' '+t.c.length).join(', ')}).</p>${btn('take','Recuperarla','big')}${btn('keep','Seguir con la de aquí','line')}</div>`);
-  fanAll();const sh=app.querySelector('.sheet');if(sh&&sy)sh.scrollTop=sy;
+  fondo();fanAll();const sh=app.querySelector('.sheet');if(sh&&sy)sh.scrollTop=sy;
   const f=fi&&document.getElementById(fi)||fa&&app.querySelector(`[data-a="${fa}"]`);f?.focus({preventScroll:true});
 }
 const snap=()=>{hist.push(JSON.stringify([S.view,S.g,S.g?.end?leftMs():0,S.pal]));if(hist.length>40)hist.shift()};
@@ -966,9 +982,11 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(k==='copy'){copy();return}
   if(k==='paste'){paste();return}
   if(k==='full'){const d=document,e=d.documentElement;try{const p=fsOn()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>{})}catch(x){}return}
+  if(k==='start'&&v!=='ya'&&S.view==='setup'&&S.cfg.kind==='bso'&&!needs()){const c=picked(),q=(...a)=>c.some(x=>a.includes(x)),F=q('disney','cine','dibujos','score'),T=q('series','dibujos','score');dlg.innerHTML=`<h2>¿Qué año cuenta?</h2>${F?'<p><b>En las películas,</b> el año del estreno.</p>':''}${T?'<p><b>En las series,</b> el año en que empezó la serie, aunque la canción sea de una temporada posterior.</p>':''}<div class="row"><button data-a="start:ya" class="big">Empezar</button><button data-d="close" class="line">Volver</button></div>`;dlg.showModal();return}
   if(k==='rules'){dlg.innerHTML=RULES();dlg.showModal();dlg.scrollTop=0;return}
   if(k==='ask'){pay(v);return}
-  if(k==='toca'){const e=app.querySelector('.maq svg'),m=[[523,0],[659,.13],[784,.26],[1047,.39],[784,.55],[1047,.68]],q=toques++%3;e.classList.remove('salta');void e.getBoundingClientRect();e.classList.add('salta');for(const c of e.querySelectorAll('.sello'))c.setAttribute('fill',['#1f7f52','#3a55b8','#d3392a'][q]);m.forEach(([f,d])=>setTimeout(beep,d*1000,f*[1,1.122,1.26][q],.16));return}
+  if(k==='musica'){S.nomus=!S.nomus;commit();return}
+  if(k==='toca'){aparta();const e=app.querySelector('.maq svg'),m=[[523,0],[659,.13],[784,.26],[1047,.39],[784,.55],[1047,.68]],q=toques++%3;e.classList.remove('salta');void e.getBoundingClientRect();e.classList.add('salta');for(const c of e.querySelectorAll('.sello'))c.setAttribute('fill',['#1f7f52','#3a55b8','#d3392a'][q]);m.forEach(([f,d])=>setTimeout(beep,d*1000,f*[1,1.122,1.26][q],.16));return}
   if(k==='glos'){glossary();return}
   if(k==='mira'){if(v.length<13||S.lx?.[v]){glossary(v);return}carga(v).then(ok=>{pinta();if(ok&&S.view==='setup'&&!dlg.open)glossary(v)});return}
   if(k==='pegar'){const q=document.getElementById('lq'),v=q.value.trim();if(enlace(v)||/spotify/.test(v)){pega(v);return}if(navigator.clipboard?.readText)navigator.clipboard.readText().then(pega).catch(()=>{aviso='Mantened el dedo en la casilla y elegid Pegar.';pinta();q.focus()});else{aviso='Pegad el enlace en la casilla.';pinta();q.focus()}return}
