@@ -307,7 +307,7 @@ const LV={n:'Fácil',p:'Pro',e:'Experto'},LVT={n:2,p:5,e:3},MAX=5;
 const DEC={3:'#6f5b4a',4:'#6f5b4a',5:'#8f4d28',6:'#c04a16',7:'#8d6500',8:'#b0276b',9:'#6d42b8',0:'#3b5bc0',1:'#1b78a8',2:'#4a7a1e'};
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 /* ---------- listas de Spotify ---------- */
-const SERV='https://gramola-contador.vbd87.workers.dev',LIS=window.LISTAS||[],ANI=window.ANIOS||{},BIM=window.BSOIMG||{};
+const SERV='https://gramola-contador.vbd87.workers.dev',LIS=window.LISTAS||[],ANI=window.ANIOS||{},BIM=window.BSOIMG||{},ENT=window.ENTERAS||{};
 /* clave de una canción: título sin coletillas y primer artista. La misma cuenta que usa listas.js */
 const nz=t=>t.toLowerCase().replace(/&/g,' and ').replace(/ß/g,'ss').replace(/ø/g,'o').normalize('NFD').replace(/[^\x00-\x7f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),
  COLA=/\s*[([](feat|with|con|from|remaster|ft|dueto|live|en directo|en vivo|radio|single|original|\d{4}|album|version|versión|bonus|main|mono|stereo|acoustic|edit|extended)[^)\]]*[)\]]/gi,
@@ -318,14 +318,18 @@ let nuestras=null;const propia=(t,a)=>{if(!nuestras){nuestras={};for(const s of 
 const alta=L=>{for(const l of Object.values(L||{}))for(const s of l.s)if(s&&s.id&&!byId[s.id])byId[s.id]={...s,c:'lista',l:'',f:'https://open.spotify.com/track/'+s.id}};
 const deLista=()=>[...new Set((S.cfg.lists||[]).flatMap(k=>S.lx?.[k]?.s||[]).map(s=>s.id||s))].map(i=>byId[i]).filter(Boolean);
 const trae=async(r)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const q=await fetch(SERV+r,{credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});if(q.status===404)throw'no';if(!q.ok)throw'mal';return await q.json()}finally{clearTimeout(t)}};
-async function lee(k){const[id,tipo]=[k.slice(1),k[0]==='a'?'album':'playlist'],d=await trae('/'+tipo+'/'+id),s=[],v=new Set(),duda=[];
+/* las listas grandes van enteras en su propio archivo, con el año ya contrastado; el servicio solo da las 100 primeras */
+async function entera(id){const q=await fetch('listas/'+id+'.json',{cache:'no-cache'});if(!q.ok)throw'mal';const d=await q.json(),v=new Set(),s=[];
+  for(const x of d.s){const[i,t,a,p,y]=Array.isArray(x)?x:[x];const m=byId[i]&&byId[i].c!=='lista'?byId[i]:t&&propia(t,a),q=m?m.id:i;if(v.has(q)||!m&&!t)continue;v.add(q);s.push(m?m.id:{id:i,t,a,p,y})}
+  return{n:d.n,img:d.img,at:Date.now(),e:1,s}}
+async function lee(k){if(k[0]==='p'&&ENT[k.slice(1)])return entera(k.slice(1));const[id,tipo]=[k.slice(1),k[0]==='a'?'album':'playlist'],d=await trae('/'+tipo+'/'+id),s=[],v=new Set(),duda=[];
   for(const[i,t,a,p]of d.s||[]){if(!/^\w{22}$/.test(i)||!/^[\w-]{8,80}$/.test(p))continue;const m=byId[i]?.c&&byId[i].c!=='lista'&&KIND[byId[i].c]==='songs'?byId[i]:propia(t,a),q=m?m.id:clave(t,a);if(v.has(q))continue;v.add(q);
     if(m){s.push(m.id);continue}const o={id:i,t:limpio(t),a:a.split(/, /).slice(0,3).join(', '),p,y:ANI[q]||0};s.push(o);if(o.y===1)o.y=0;else if(!o.y)duda.push([o,t])}
   for(let n=0;n<duda.length;n+=40){const L=duda.slice(n,n+40),f=await trae('/fechas?ids='+L.map(x=>x[0].id).join());for(const[o,t]of L)o.y=/remaster|remix|\blive\b|en vivo|directo|re-?record|karaoke/i.test(t)?0:+f[o.id]||0}
   const ok=s.filter(x=>!x.id||x.y>1900&&x.y<=new Date().getFullYear()+1);
   return{n:String(d.n).slice(0,120),img:/^https:\/\/[\w.-]+\.(spotifycdn\.com|scdn\.co)\//.test(d.img)?d.img:'',at:Date.now(),s:ok}}
 const cargando={};let aviso='',busca='';
-async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5)return true;if(cargando[k])return false;cargando[k]=1;aviso='';pinta();
+async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5&&(x.e||!ENT[k.slice(1)]))return true;if(cargando[k])return false;cargando[k]=1;aviso='';pinta();
   try{const l=await lee(k);S.lx=S.lx||{};if(l.s.length<8&&!x)throw'pocas';if(l.s.length>=8)S.lx[k]=l;alta({k:S.lx[k]});limpia(k)}
   catch(e){if(!x){aviso=e==='no'?'No encuentro esa lista. Tiene que ser pública.':e==='pocas'?'Esa lista tiene muy pocas canciones que se puedan usar.':'No se ha podido cargar la lista. Comprobad la conexión y volved a probar.';return false}}
   finally{delete cargando[k]}return true}
@@ -334,7 +338,7 @@ const limpia=k=>{const q=Object.keys(S.lx).sort((a,b)=>S.lx[b].at-S.lx[a].at);fo
 /* k: 'p'+id de lista o 'a'+id de disco */
 async function elige(k,mia){const c=S.cfg;c.lists=c.lists||[];aviso='';
   if(c.lists.includes(k)){c.lists=c.lists.filter(x=>x!==k);pinta();return}
-  if(cargando[k])return;if(c.lists.length>=8){aviso='Máximo ocho listas a la vez. Quitad alguna.';pinta();return}
+  if(cargando[k])return;if(c.lists.length>=15){aviso='Máximo 15 listas a la vez. Quitad alguna.';pinta();return}
   if(c.kind!=='list'){c.kind='list';c.cats=[];delete c.y0;delete c.y1}
   if(!await carga(k)){pinta();return}
   if(mia){S.mine=[{k,n:S.lx[k].n,img:S.lx[k].img},...(S.mine||[]).filter(m=>m.k!==k)].slice(0,12);busca=''}
@@ -345,7 +349,8 @@ const pinta=()=>{if(S.view!=='setup'||intro){save();return}const e=document.getE
 const enlace=t=>{const m=String(t).match(/(?:open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?(?:user\/[^/]+\/)?|spotify:)(playlist|album)[/:](\w{22})/);return m?(m[1]==='album'?'a':'p')+m[2]:null};
 function pega(t){t=String(t).trim();const k=enlace(t);if(k){busca='';const q=document.getElementById('lq');if(q)q.value='';if(!S.cfg.lists?.includes(k))elige(k,!LIS.some(l=>'p'+l[0]===k));else pinta();return}
   aviso=/spotify\.link|spoti\.fi/.test(t)?'Ese enlace es el corto. En Spotify: Compartir, Copiar enlace, y pegad el que empieza por open.spotify.com.':/open\.spotify\.com|spotify:/.test(t)?'Ese enlace no es de una lista ni de un disco.':'Copiad en Spotify el enlace de una lista y pegadlo aquí.';pinta()}
-const tarjeta=(k,n,im,sub,on,del)=>`<div class="ls ${cargando[k]?'busy':''}"><button data-a="${k.length>12?'lista':'bsol'}:${k}" aria-pressed="${!!on}" ${cargando[k]?'aria-busy="true"':''}><span class="im" data-n="${esc(n)}">${im.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><b>${esc(n)}</b></button><button class="mira" data-a="mira:${k}" aria-label="Ver las canciones de ${esc(n)}">${cargando[k]?'Cargando…':'Ver canciones'}</button>${del?`<button class="rm" data-a="olvida:${k}" aria-label="Quitar ${esc(n)} de vuestras listas">✕</button>`:''}</div>`;
+const mil=n=>n>999?Math.floor(n/1000)+'.'+String(n%1000).padStart(3,'0'):n;
+const tarjeta=(k,n,im,sub,on,del)=>`<div class="ls ${cargando[k]?'busy':''}"><button data-a="${k.length>12?'lista':'bsol'}:${k}" aria-pressed="${!!on}" ${cargando[k]?'aria-busy="true"':''}><span class="im" data-n="${esc(n)}">${im.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><b>${esc(n)}</b>${ENT[k.slice(1)]?`<small>Entera: ${mil(ENT[k.slice(1)])} canciones</small>`:''}</button><button class="mira" data-a="mira:${k}" aria-label="Ver las canciones de ${esc(n)}">${cargando[k]?'Cargando…':'Ver canciones'}</button>${del?`<button class="rm" data-a="olvida:${k}" aria-label="Quitar ${esc(n)} de vuestras listas">✕</button>`:''}</div>`;
 function estantes(){const c=S.cfg,sel=c.lists||[],w=nz(busca),va=t=>!w||w.split(' ').every(x=>nz(t).includes(x)),G=[],num=k=>S.lx?.[k]?plural(S.lx[k].s.length,'canción','canciones'):'';
   const add=(g,L)=>{if(L.length)G.push([g,L])},L1=(k,n,img,d)=>tarjeta(k,n,img?[img]:[],cargando[k]?'Cargando…':num(k)||'Spotify',c.kind==='list'&&sel.includes(k),d);
   if(WEB)add('Vuestras listas',(S.mine||[]).filter(m=>va(m.n)).map(m=>L1(m.k,m.n,m.img,1)));
@@ -570,7 +575,7 @@ ${ART()}<div class="acts">${btn('start','Empezar partida','big')}</div><div clas
 ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<div id="pal">${palUI()}</div><p class="note">${c.teams.length===1?'Con un solo equipo jugáis en cooperativo: cinco fichas y perdéis una con cada fallo.':`Ganan todos igual: el primero que llegue a ${c.goal} cartas. El nivel cambia lo que hace falta para llevarse cada una. Cada equipo puede tener el suyo, así se iguala la partida.`}</p>
 <dl class="lv"><dt>Fácil</dt><dd>Basta con colocar bien la carta.${c.teams.length>1?' Empezáis con 2 fichas y ganáis otra cada vez que digáis '+TA()+'.':''}</dd><dt>Pro</dt><dd>Hay que colocarla bien y decir ${TA()}${c.teams.length>1?', también para robar. Empezáis con 5 fichas y no se ganan más, pero la del robo vuelve si sale bien.':'.'}</dd><dt>Experto</dt><dd>Lo mismo que en Pro, y además el año exacto.${c.teams.length>1?' Empezáis con 3 fichas.':''}</dd></dl></section>
 <section class="big3"><h3>Con qué canciones</h3><div class="kinds">${[['songs','Por géneros','Pop, rock, indie, latino… Podéis combinarlos'],['list','Con listas',WEB?'Listas famosas, bandas sonoras o la vuestra de Spotify':'Disney, dibujos, cine y series']].map(([k,t,d])=>btn('kind:'+k,`${t}<small>${d}</small>`,'',`aria-pressed="${k==='songs'?c.kind==='songs':!!c.kind&&c.kind!=='songs'}"`)).join('')}</div>
-${c.kind&&c.kind!=='songs'?`<div id="ch" tabindex="-1">${WEB?`<div class="find"><input id="lq" type="search" autocomplete="off" autocapitalize="off" value="${esc(busca)}" placeholder="Buscar lista o pegar enlace" aria-label="Buscar una lista o pegar un enlace de Spotify">${btn('pegar','Pegar enlace de Spotify')}</div>`:''}<div id="lists">${estantes()}</div></div><p class="note">${c.kind==='bso'?'En las bandas sonoras se adivina el año de estreno. En lugar del artista, decís la película o serie.':WEB?'Podéis juntar varias. De cada lista suenan hasta 100 canciones. En las menos conocidas, el año es el del disco en Spotify.':'Las listas de Spotify están en la versión web del juego.'}</p>`:''}
+${c.kind&&c.kind!=='songs'?`<div id="ch" tabindex="-1">${WEB?`<div class="find"><input id="lq" type="search" autocomplete="off" autocapitalize="off" value="${esc(busca)}" placeholder="Buscar lista o pegar enlace" aria-label="Buscar una lista o pegar un enlace de Spotify">${btn('pegar','Pegar enlace de Spotify')}</div>`:''}<div id="lists">${estantes()}</div></div><p class="note">${c.kind==='bso'?'En las bandas sonoras se adivina el año de estreno. En lugar del artista, decís la película o serie.':WEB?'Podéis juntar hasta 15. Las que ponen «Entera» traen toda la lista. De las demás, y de las que peguéis, llegan las 100 primeras, que es lo que Spotify deja leer. En las menos conocidas, el año es el del disco en Spotify.':'Las listas de Spotify están en la versión web del juego.'}</p>`:''}
 ${c.kind!=='songs'?'':`<h4>Idioma</h4><div class="chips">${[['all','Todos los idiomas'],['es','Solo español']].map(([k,v])=>chip('lang:'+k,(c.lang==='es')===(k==='es'),v)).join('')}</div>
 <h4 id="ch" tabindex="-1">Categorías</h4>${tried&&needs()?`<p class="err" id="cerr" role="alert"><b aria-hidden="true">!</b>${needs()}</p>`:''}<div class="row" style="margin-bottom:12px">${btn('all','Marcar todas','line',avail().every(x=>c.cats.includes(x))?'disabled':'')}${btn('none','Quitar todas','line',picked().length?'':'disabled')}${btn('glos','Ver canciones','line')}</div><div class="chips" role="group" aria-labelledby="ch">${catsUI(c.kind).map(([k,v])=>{const n=inPlay(k);return btn('cat:'+k,v+' <small>'+n+'</small>','chip',`aria-pressed="${!!n&&c.cats.includes(k)}" ${n?'':'disabled'}`)}).join('')}</div>${avail().length<ofKind(c.kind).length?`<p class="note">En gris, las que se quedan sin canciones ${c.lang==='es'?'en español':'en esos años'}.</p>`:''}<p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">${c.kind==='bso'?`«Sin letra» son temas instrumentales, como el de Star Wars: solo hay que decir de qué película o serie son.${c.lang==='es'?' Suenan con cualquier idioma, así que quitadla si queréis todo en español.':''}`:'Entre partidas no se repiten hasta agotarlas.'}</p>
 <h4>Entre qué años jugáis</h4><p><b id="yt" role="status">${yearText()}</b>, <span data-n>${plural(pool().length,'canción','canciones')}</span></p>
@@ -962,7 +967,7 @@ for(const n of['touchend','touchcancel'])document.addEventListener(n,e=>{const d
 document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);
 
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const boot=d=>{load(d);START=S.at||0;if(intro&&S.view==='play'&&S.g?.end){S.g.left=leftMs();S.g.end=null;back2=true}fromLink();render();guard();connect()};
+const boot=d=>{load(d);START=S.at||0;if(intro&&S.view==='play'&&S.g?.end){S.g.left=leftMs();S.g.end=null;back2=true}fromLink();render();guard();connect();if(WEB&&S.view==='setup')for(const k of S.cfg.lists||[])if(ENT[k.slice(1)]&&!S.lx?.[k]?.e)carga(k).then(pinta)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script></body></html>
