@@ -1,0 +1,11 @@
+{
+  "name": "gramola-contador",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // sin registros: si no se apaga, Cloudflare guarda cada petición
+  "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } },
+  "durable_objects": { "bindings": [{ "name": "CUENTA", "class_name": "Cuenta" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cuenta"] }]
+}

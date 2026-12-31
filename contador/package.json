@@ -1,0 +1,11 @@
+{
+  "name": "gramola-contador",
+  "private": true,
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "4.177.0" },
+  "cloudflare": {
+    "bindings": {
+      "CLAVE": { "description": "La contraseña para ver tus recuentos. Invéntate una de 12 caracteres o más que no uses en otro sitio." }
+    }
+  }
+}
