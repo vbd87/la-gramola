@@ -828,7 +828,7 @@ let kept=null;const rest=id=>{const x=aud;aud=null;if(x){x.pause();if(!x.ended)k
 /* sin tiempo ya no se vuelve a oír ni se cambia la canción, salvo con el ajuste de volver a oír */
 const spent=()=>{const g=G();return!!S.cfg.secs&&g.phase!=='reveal'&&g.phase!=='listen'&&!g.wait&&!g.end&&g.left===0},mayHear=()=>!spent()||!!S.cfg.again;
 /* lo que lleva sonado, de 0 a 100, y los segundos que faltan */
-const heardP=()=>{const n=aud?Math.min(dur(),aud.duration||30):dur(),t=aud?aud.muted?aud.from:aud.currentTime:G()?.wait?0:n;return{p:Math.min(100,t/n*100),s:Math.max(0,Math.ceil(n-t))}};
+const heardP=()=>{const n=aud?Math.min(dur(),aud.duration||30):dur(),t=aud?aud.from||aud.currentTime:G()?.wait?0:n;return{p:Math.min(100,t/n*100),s:Math.max(0,Math.ceil(n-t))}};
 const songTxt=()=>heardP().s+' s',songOff=()=>!aud&&!G().wait;
 function prog(){if(intro||S.view!=='play')return;const e=document.getElementById('sb');const h=heardP();if(e){e.style.width=h.p+'%';document.getElementById('lc').textContent=songTxt();const c=e.parentNode.parentNode.classList;c.toggle('on',!!aud&&!aud.paused);c.toggle('off',songOff())}for(const b of document.querySelectorAll('.pop [data-snd]'))b.style.setProperty('--p',aud?h.p+'%':'0%')}
 setInterval(prog,200);
@@ -836,10 +836,12 @@ const hymnTxt=()=>aud&&!aud.paused?'Parar la canción':'▶ Vuestra canción';
 const lab=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.textContent=S.view==='end'?hymnTxt():sndT()};
 /* acaba la canción y empieza el tiempo para responder */
 function heard(id){rest(id);lab();prog();const g=G();if(g?.song!==id||!g.wait)return;g.wait=false;if(g.phase==='place'&&S.cfg.secs)g.end=Date.now()+leftMs();if(drag){late=true;save()}else commit()}
-/* al ampliar se retoma donde se había quedado, en silencio hasta llegar ahí */
-function sound(from){hush();const id=G().song,x=aud=new Audio(url());if(from){x.muted=true;x.from=from;x.onloadedmetadata=()=>{x.currentTime=from};x.onseeked=()=>{x.muted=false}}x.ontimeupdate=()=>{if(aud!==x||x.muted)return;if(dur()<30&&x.currentTime>=dur())heard(id)};x.onplay=x.onpause=lab;x.onended=()=>{if(aud===x)heard(id)};const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){g.wait=false;g.end=null;g.left=null;g.phase='listen'}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
+/* al ampliar se retoma donde se había quedado. El punto va en la dirección (#t=): Safari no siempre deja saltar al cargar, y en silencio se quedaba mudo.
+   Si aun así no arranca, se vuelve a cargar el mismo reproductor, que ya tiene el permiso del toque */
+function vigila(x,from,n=0){const t=x.currentTime;setTimeout(()=>{if(aud!==x||x.quieto||x.currentTime>t+.05)return;if(n>3){lab();return}if(x.paused||x.readyState>2){x.src=url()+(from?'#t='+from:'');x.load();x.play()?.catch(()=>{})}vigila(x,from,n+1)},1500)}
+function sound(from){hush();const id=G().song,x=aud=new Audio(url()+(from?'#t='+from:''));if(from){x.from=from;x.onplaying=()=>{if(x.from&&x.currentTime<from-1)x.currentTime=from;x.from=0};vigila(x,from)}x.ontimeupdate=()=>{if(aud!==x)return;if(dur()<30&&x.currentTime>=dur())heard(id)};x.onplay=x.onpause=lab;x.onended=()=>{if(aud===x)heard(id)};const bad=()=>{if(aud!==x)return;hush();const g=G();if(g?.song!==id)return;g.bad=id;if(g.phase==='place'){g.wait=false;g.end=null;g.left=null;g.phase='listen'}commit()};x.onerror=bad;x.play()?.catch(e=>{if(e.name!=='AbortError')bad()})}
 const act={
- play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(S.view==='play'&&!mayHear())return;if(S.view==='end'){if(aud)aud.paused?aud.play():aud.pause();else hymn();return}if(!aud||aud.ended)sound();else aud.paused?aud.play():aud.pause()},peek(){G().peek=!G().peek},
+ play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(S.view==='play'&&!mayHear())return;if(S.view==='end'){if(aud)aud.paused?aud.play():aud.pause();else hymn();return}if(!aud||aud.ended)sound();else{aud.quieto=!aud.paused;aud.paused?aud.play():aud.pause()}},peek(){G().peek=!G().peek},
  add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n',e:FIRST.find(e=>!t.some(x=>x.e===e)),k:COL.findIndex((_,c)=>!t.some(x=>x.k===c))})},
  del(i){S.cfg.teams.splice(+i,1)},
  kind(k){const c=S.cfg;if(c.kind===k||k==='list'&&c.kind==='bso')return;c.kind=k;c.cats=[];c.lists=[];aviso=busca='';if(k==='list')c.lang='all';tried=false;delete c.y0;delete c.y1},lang(k){S.cfg.lang=k},
@@ -852,7 +854,7 @@ const act={
  go(){snap();G().phase='place';G().wait=false;if(G().full)G().seen=G().song;if(S.cfg.secs&&G().left!==0)G().end=Date.now()+leftMs()},
  back(){if(!mayHear())return;const g=G();g.wait=false;g.left=S.cfg.secs?leftMs():null;g.end=null;g.phase='listen'},
  pause(){const g=G();if(g.end){g.left=leftMs();g.end=null}else g.end=Date.now()+leftMs()},
- plus(){const g=G(),a=cur(),was=dur(),n=Math.min(PLUS,30-was);if(g.phase!=='place'||a.f<1||n<1)return;if(spent())return;const k=kept;snap();a.f--;g.x=(g.x||0)+n;g.left=null;g.end=null;g.wait=true;beeped=0;if(aud){if(aud.paused)aud.play()}else if(k&&k.id===g.song&&Math.abs(k.x.currentTime-was)<1.5){kept=null;aud=k.x;aud.play()?.catch(()=>{if(aud===k.x)sound(was)})}else sound(was)},
+ plus(){const g=G(),a=cur(),was=dur(),n=Math.min(PLUS,30-was);if(g.phase!=='place'||a.f<1||n<1)return;if(spent())return;const k=kept;snap();a.f--;g.x=(g.x||0)+n;g.left=null;g.end=null;g.wait=true;beeped=0;if(aud){aud.quieto=false;if(aud.paused){aud.play()?.catch(()=>{});vigila(aud,aud.currentTime)}}else if(k&&k.id===g.song&&!k.x.ended){kept=null;const x=aud=k.x;x.quieto=false;x.play()?.catch(()=>{});vigila(x,was)}else sound(was)},
  swap(){const g=G();g.full=!g.full},
  skip(){if(spent()||cur().f<1||!['listen','place'].includes(G().phase))return;snap();cur().f--;newSong()},
  broken(){snap();newSong()},
