@@ -578,18 +578,19 @@ function tick(){
     if(ms<=0){G().end=null;G().left=0;if(!mayHear())hush();if(dlg.className==='pay')dlg.close();beep(180,.9,'sawtooth');save();if(drag)late=true;else render()}}
 }
 setInterval(tick,200);
-const MUSICA='531b9d7fc05c730851c88386d9a3f5734eb21843';/* In the Mood, Glenn Miller */let mus=null,musB=null,musP=null;
+const MUSICA='e3baa1b939b3bbd43694b25618353753cc571ca0';/* The Girl from Ipanema, instrumental, Antônio Carlos Jobim */let mus=null,musB=null,musP=null;
 const quiere=()=>WEB&&!S.nomus&&!document.hidden&&(intro||S.view==='setup');
 const bajaM=()=>musP??=fetch('https://p.scdn.co/mp3-preview/'+MUSICA).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{musP=null});
-/* mezcla el final con el principio y calcula cuánto bajar: siempre queda muy por debajo de una canción normal */
-function bucle(b){const f=Math.floor(b.sampleRate*2),n=b.length-f,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);let q=0;
-  for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=o.getChannelData(c);d.set(a.subarray(0,n));for(let i=0;i<f;i++){const k=i/f*Math.PI/2;d[i]=a[i]*Math.sin(k)+a[n+i]*Math.cos(k)}for(let i=0;i<n;i+=50)q+=d[i]*d[i]}
-  return{o,g:Math.min(.5,.035/Math.sqrt(q/(n/50*b.numberOfChannels)||1))}}
+/* el fragmento se apaga poco a poco, calla un instante y vuelve a entrar: así la vuelta no da un salto. De volumen queda unos 20 dB por debajo de una canción.
+   Va por Web Audio porque el iPhone no hace caso al volumen de un reproductor normal */
+function bucle(b){const r=b.sampleRate,n=b.length,E=r*2,F=r*4,o=ac.createBuffer(b.numberOfChannels,n+Math.floor(r*.8),r);let q=0;
+  for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<n;i++){const k=Math.min(1,i/E,(n-1-i)/F);d[i]=a[i]*k*k*(3-2*k);if(i%50===0)q+=a[i]*a[i]}}
+  return{o,g:Math.min(.3,.013/Math.sqrt(q/(n/50*b.numberOfChannels)||1))}}
 function calla(){if(!mus)return;const{x,n,v}=mus;mus=null;try{const t=x.currentTime;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.linearRampToValueAtTime(0,t+.5);n.stop(t+.6)}catch(e){}}
 async function fondo(){if(!quiere()){calla();return}
   if(mus&&mus.x!==ac)calla();if(!ac){bajaM();return}if(mus)return;
   if(!musB){const a=await bajaM();if(!a||!ac)return;if(!musB)try{musB=bucle(await ac.decodeAudioData(a.slice(0)))}catch(e){return}}
-  if(!quiere()||mus||!ac)return;const x=ac,n=x.createBufferSource(),v=x.createGain(),t=x.currentTime;n.buffer=musB.o;n.loop=true;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(musB.g,t+1.5);n.connect(v).connect(x.destination);n.start();mus={x,n,v}}
+  if(!quiere()||mus||!ac)return;const x=ac,n=x.createBufferSource(),v=x.createGain(),t=x.currentTime;n.buffer=musB.o;n.loop=true;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(musB.g,t+1.5);const w=x.createBiquadFilter();w.type='lowpass';w.frequency.value=3800;w.Q.value=.5;n.connect(w).connect(v).connect(x.destination);n.start();mus={x,n,v}}
 /* al tocar la gramola suena su melodía: la música se aparta un momento */
 const aparta=()=>{if(!mus)return;const{x,v}=mus,t=x.currentTime,g=musB.g;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(g*.2,t,.05);v.gain.setTargetAtTime(g,t+1.3,.4)};
 document.addEventListener('visibilitychange',()=>fondo());for(const e of['touchend','click'])document.addEventListener(e,()=>{if(!quiere())return;if(!ac)despierta();fondo()},{passive:true});
