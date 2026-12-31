@@ -214,7 +214,7 @@ header{flex-wrap:nowrap;gap:5px}header h2{font-size:clamp(12px,3.7vw,18px);margi
 /* listas */
 .find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}.find input{height:52px;font-size:17px}.find button{min-height:52px;background:var(--ink);color:var(--paper);padding:6px 16px}
 .shelf{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 12px;margin:0 -20px;scroll-snap-type:x proximity;scroll-padding-left:20px;-webkit-overflow-scrolling:touch}.shelf.all{flex-wrap:wrap;overflow:visible}
-.ls{position:relative;flex:none;width:136px;scroll-snap-align:start}.ls>button:first-child{display:block;width:100%;padding:0;background:none;text-align:left;border-radius:12px;min-height:0;color:var(--ink)}.ls .im{display:grid;grid-template-columns:1fr 1fr;width:136px;height:136px;border-radius:12px;overflow:hidden;background:var(--teal);position:relative}.ls .im img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}.ls .im img:only-of-type{grid-column:1/-1;grid-row:1/3;height:136px}
+.sheet,body{overflow-anchor:none}.ls{position:relative;flex:none;width:136px;scroll-snap-align:start}.ls>button:first-child{display:block;width:100%;padding:0;background:none;text-align:left;border-radius:12px;min-height:0;color:var(--ink)}.ls .im{display:grid;grid-template-columns:1fr 1fr;width:136px;height:136px;border-radius:12px;overflow:hidden;background:var(--teal);position:relative}.ls .im img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}.ls .im img:only-of-type{grid-column:1/-1;grid-row:1/3;height:136px}
 .ls .im::before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;padding:10px;font:400 15px/1.15 "Bowlby One";color:var(--paper);text-align:center;overflow:hidden}.ls .im img{position:relative}
 .ls b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.2;margin-top:7px}.ls small{display:block;font-size:13px;font-weight:600;color:#55524a;margin-top:2px}
 .ls [aria-pressed=true] .im{box-shadow:0 0 0 4px var(--red)}.ls [aria-pressed=true] .im::after{content:"✓";position:absolute;z-index:1;right:7px;top:7px;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 19px/1 Figtree,sans-serif;box-shadow:0 2px 6px #0006}
@@ -329,7 +329,7 @@ async function lee(k){if(k[0]==='p'&&ENT[k.slice(1)]&&!VIVA.includes(k.slice(1))
   const ok=s.filter(x=>!x.id||x.y>1900&&x.y<=new Date().getFullYear()+1);
   return{n:String(d.n).slice(0,120),img:/^https:\/\/[\w.-]+\.(spotifycdn\.com|scdn\.co)\//.test(d.img)?d.img:'',at:Date.now(),s:ok,...(k[0]==='p'&&(d.s||[]).length>99?{cien:1}:{})}}
 const cargando={};let aviso='',busca='';
-async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5&&(x.e&&Math.abs(x.s.length-ENT[k.slice(1)])<3||!ENT[k.slice(1)]||VIVA.includes(k.slice(1))))return true;if(cargando[k])return false;cargando[k]=1;aviso='';pinta();
+async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5&&(x.e&&Math.abs(x.s.length-ENT[k.slice(1)])<3||!ENT[k.slice(1)]||VIVA.includes(k.slice(1))))return true;if(cargando[k])return false;cargando[k]=1;aviso='';setTimeout(()=>{if(cargando[k])pinta(1)},300);
   try{const l=await lee(k);S.lx=S.lx||{};if(l.s.length<8&&!x)throw'pocas';if(l.s.length>=8)S.lx[k]=l;alta({k:S.lx[k]});limpia(k)}
   catch(e){if(!x){aviso=e==='no'?'No encuentro esa lista. Tiene que ser pública.':e==='pocas'?'Esa lista tiene muy pocas canciones que se puedan usar.':'No se ha podido cargar la lista. Comprobad la conexión y volved a probar.';return false}}
   finally{delete cargando[k]}return true}
@@ -337,17 +337,29 @@ async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5&&(x.e&&Ma
 const limpia=k=>{const q=Object.keys(S.lx).sort((a,b)=>S.lx[b].at-S.lx[a].at);for(const i of q.slice(10))if(i!==k&&!S.cfg.lists?.includes(i))delete S.lx[i]};
 /* k: 'p'+id de lista o 'a'+id de disco */
 async function elige(k,mia){const c=S.cfg;c.lists=c.lists||[];aviso='';
-  if(c.lists.includes(k)){c.lists=c.lists.filter(x=>x!==k);pinta();return}
+  if(c.lists.includes(k)){c.lists=c.lists.filter(x=>x!==k);pinta(1);return}
   if(cargando[k])return;if(c.lists.length>=15){aviso='Máximo 15 listas a la vez. Quitad alguna.';pinta();return}
   if(c.kind!=='list'){c.kind='list';c.cats=[]}
   if(!await carga(k)){pinta();return}
   if(mia){S.mine=[{k,n:S.lx[k].n,img:S.lx[k].img},...(S.mine||[]).filter(m=>m.k!==k)].slice(0,12);busca=''}
   if(S.view!=='setup'){save();return}
   if(S.cfg.kind==='list'&&!S.cfg.lists?.includes(k))(S.cfg.lists=S.cfg.lists||[]).push(k);
-  limpia(k);pinta()}
+  limpia(k);pinta(1)}
 /* el número de canciones con esos años, en directo */
 const cuantas=()=>{const n=pool().length;for(const x of app.querySelectorAll('[data-nc]'))x.textContent=picked().length?plural(n,'canción','canciones'):S.cfg.kind==='songs'?'0 canciones':'elegid una lista';const p=document.getElementById('poc');if(p)p.textContent=pocas()};
-const pinta=()=>{if(S.view!=='setup'||intro){save();return}const e=document.getElementById('lists');if(drag)return;if(!e){commit();return}save();const at={};for(const q of e.querySelectorAll('.shelf'))at[q.dataset.g]=q.scrollLeft;const f=document.activeElement?.dataset?.a;e.innerHTML=estantes();cuantas();for(const q of e.querySelectorAll('.shelf'))q.scrollLeft=at[q.dataset.g]||0;if(f&&!document.activeElement?.dataset?.a)e.querySelector(`[data-a="${f}"]`)?.focus({preventScroll:true})};
+/* pone el dibujo nuevo sobre el que ya hay, sin rehacer lo que sigue igual */
+const clave1=e=>e.nodeType!==1?'#':e.dataset.a||(e.classList.contains('ls')?e.firstElementChild.dataset.a:0)||e.dataset.g||e.tagName+'.'+e.classList[0];
+function funde(o,n){if(o.nodeType!==1){if(o.data!==n.data)o.data=n.data;return}
+  if(o.className==='im'&&o.dataset.n===n.dataset.n)return;
+  for(const{name:k}of[...o.attributes])if(!n.hasAttribute(k))o.removeAttribute(k);for(const{name:k,value:v}of n.attributes)if(o.getAttribute(k)!==v)o.setAttribute(k,v);
+  const M=new Map();for(const x of o.childNodes){const k=clave1(x);M.has(k)?M.get(k).push(x):M.set(k,[x])}
+  const L=[...n.childNodes].map(x=>[M.get(clave1(x))?.shift(),x]);for(const v of M.values())for(const x of v)x.remove();
+  let p=o.firstChild;for(const[v,x]of L){if(v){funde(v,x);if(v===p)p=p.nextSibling;else o.insertBefore(v,p)}else o.insertBefore(x,p)}}
+/* fijo: elemento que no debe moverse de su sitio en la pantalla aunque aparezca algo encima */
+const pinta=fijo=>{if(S.view!=='setup'||intro){save();return}const e=document.getElementById('lists');if(drag)return;if(!e){commit();return}save();
+  const a=fijo&&!aviso&&[...e.querySelectorAll('.shelf')].find(x=>x.dataset.g!=='g'&&x.getBoundingClientRect().bottom>0),y=a&&a.getBoundingClientRect().top;
+  const n=e.cloneNode(false);n.innerHTML=estantes();funde(e,n);cuantas();
+  if(a?.isConnected){const d=a.getBoundingClientRect().top-y;if(d){const s=e.closest('.sheet');(s&&s.scrollHeight>s.clientHeight+1&&getComputedStyle(s).overflowY!=='visible'?s:document.scrollingElement).scrollTop+=d}}};
 const enlace=t=>{const m=String(t).match(/(?:open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?(?:user\/[^/]+\/)?|spotify:)(playlist|album)[/:](\w{22})/);return m?(m[1]==='album'?'a':'p')+m[2]:null};
 function pega(t){t=String(t).trim();const k=enlace(t);if(k){busca='';const q=document.getElementById('lq');if(q)q.value='';if(!S.cfg.lists?.includes(k))elige(k,!LIS.some(l=>'p'+l[0]===k));else pinta();return}
   aviso=/spotify\.link|spoti\.fi/.test(t)?'Ese enlace es el corto. En Spotify: Compartir, Copiar enlace, y pegad el que empieza por open.spotify.com.':/open\.spotify\.com|spotify:/.test(t)?'Ese enlace no es de una lista ni de un disco.':'Copiad en Spotify el enlace de una lista y pegadlo aquí.';pinta()}
@@ -534,7 +546,16 @@ function finale(){const g=G();if(g.q?.id==='end')return g.q.x;const n=g.teams.ma
 /* ---------- cronómetro ---------- */
 const running=()=>S.view==='play'&&G().phase==='place'&&G().end;
 const leftMs=()=>{const g=G();return g.end?Math.max(0,g.end-Date.now()):g.left??S.cfg.secs*1000};
-function beep(f,d,w){if(!ac)return;try{const o=ac.createOscillator(),v=ac.createGain();o.type=w||'triangle';o.frequency.value=f;v.gain.setValueAtTime(.25,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* Safari deja el sonido «interrumpido» o parado aunque diga que funciona: con cada toque se comprueba y, si no revive, se crea otro */
+let acT=0,acW=0,acMal=0;const revive=()=>{if(ac&&ac.state!=='running'&&ac.state!=='closed'&&!document.hidden)ac.resume().catch(()=>{})};
+function despierta(){const t=Date.now();
+  /* con la canción sonando aquí, los efectos suenan aunque el iPhone esté en silencio, igual que ella */
+  try{if(navigator.audioSession)navigator.audioSession.type=WEB&&S.cfg.here?'playback':'auto'}catch(e){}
+  if(ac&&(ac.state==='closed'||t-acW>600&&(ac.state!=='running'?acMal:ac.currentTime===acT))){const x=ac;ac=null;try{x.onstatechange=null;x.close()?.catch(()=>{})}catch(e){}}
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=revive}catch(e){return}}
+  acMal=ac.state!=='running';acT=ac.currentTime;acW=t;revive()}
+document.addEventListener('touchend',despierta,{capture:true,passive:true});document.addEventListener('visibilitychange',revive);
+function beep(f,d,w){if(!ac)return;revive();try{const o=ac.createOscillator(),v=ac.createGain();o.type=w||'triangle';o.frequency.value=f;v.gain.setValueAtTime(.25,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function tick(){
   if(intro||S.view!=='play'||G().phase!=='place'||!S.cfg.secs||G().wait)return;
   const ms=leftMs(),s=Math.ceil(ms/1000),c=document.getElementById('clock');if(!c)return;
@@ -914,7 +935,7 @@ if(d.k)t.k=+d.k;else t.e=EMO[d.n];commit();mark2()});
 function sift(){const q=dlg.querySelector('#iq').value,L=new Set(find(q));for(const b of dlg.querySelectorAll('[data-n]'))b.hidden=!L.has(+b.dataset.n);for(const x of dlg.querySelectorAll('#il section'))x.hidden=!x.querySelector('[data-n]:not([hidden])');dlg.querySelector('#i0').hidden=!!L.size}
 dlg.addEventListener('input',e=>{if(e.target.id==='iq')sift()});
 const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
-  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(ac.state==='suspended')ac.resume();
+  despierta();
   if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.onrelease=()=>lock=null}).catch(()=>{});
   const[k,v]=b.dataset.a.split(':');
   const inConf=dlg.open&&b.classList.contains('chip');
@@ -932,7 +953,7 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(k==='glos'){glossary();return}
   if(k==='mira'){if(v.length<13||S.lx?.[v]){glossary(v);return}carga(v).then(ok=>{pinta();if(ok&&S.view==='setup'&&!dlg.open)glossary(v)});return}
   if(k==='pegar'){const q=document.getElementById('lq'),v=q.value.trim();if(enlace(v)||/spotify/.test(v)){pega(v);return}if(navigator.clipboard?.readText)navigator.clipboard.readText().then(pega).catch(()=>{aviso='Mantened el dedo en la casilla y elegid Pegar.';pinta();q.focus()});else{aviso='Pegad el enlace en la casilla.';pinta();q.focus()}return}
-  if(['lista','bsol','olvida','none','grupo'].includes(k)&&document.getElementById('lists')){act[k](v);if(k!=='lista')pinta();return}
+  if(['lista','bsol','olvida','none','grupo'].includes(k)&&document.getElementById('lists')){act[k](v);if(k!=='lista')pinta(k!=='grupo');return}
   if(k==='fresh'){delete dlg.dataset.fresh;if(S.view==='play'&&S.g){dlg.dataset.fresh='1';dlg.innerHTML='<h2>¿Empezar otra partida?</h2><p>Se borrará la que tenéis a medias.</p><div class="row"><button data-d="quit" class="dark">Empezar otra</button><button data-d="close" class="line">Cancelar</button></div>';dlg.showModal();return}intro=false;if(S.view==='end')act.setup();blank();commit();scrollTo(0,0);return}
   if(k==='quit'){delete dlg.dataset.fresh;dlg.innerHTML=`<h2>¿Salir de la partida?</h2><p>Si la guardáis, podréis seguirla después desde el inicio${WEB?', en este mismo dispositivo':''}.</p><div class="menu" style="margin-top:18px"><button data-a="home" class="big">Guardar y salir</button>${WEB&&!isL()?'<button data-a="copy" class="line">Copiar un enlace para seguir en otro dispositivo</button>':''}<button data-d="quit" class="line">Salir y borrar la partida</button><button data-d="close" class="line">Seguir jugando</button></div>`;dlg.showModal();return}
   act[k](v);commit();if(inConf){conf();dlg.querySelector(`[data-a="${b.dataset.a}"]`)?.focus()}};app.addEventListener('click',tap);dlg.addEventListener('click',tap);
