@@ -245,9 +245,9 @@ header .how{flex:none;min-height:44px;color:var(--ink)}header h2{white-space:now
 {
 const app=document.getElementById('app'),dlg=document.getElementById('dlg'),KEY='gramola1';
 const CATS=[['esp','Pop español'],['indie','Indie español'],['clasicos','Clásicos españoles'],['rock','Rock internacional'],['pop','Pop internacional'],['disco','Disco y baile'],['latino','Latino'],['actual','Éxitos recientes'],['navidad','Navidad'],['disney','Disney'],['dibujos','Dibujos y animación'],['cine','Películas'],['series','Series'],['score','Sin letra'],['infantil','Niños y adolescentes'],['rocke','Rock español'],['metal','Rock clásico y metal']];
-const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102;
-/* x:1 y x:2 son canciones retiradas: siguen dentro solo para las partidas guardadas antes de retirarlas. k:1 es una canción de otra categoría que también conocen los menores de 15 */
-const gone=(s,n=SONGS.length)=>s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
+const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102,V5=2499;
+/* x:1, x:2 y z:1 son canciones retiradas: siguen dentro solo para las partidas guardadas antes de retirarlas. k:1 es una canción de otra categoría que también conocen los menores de 15 */
+const gone=(s,n=SONGS.length)=>s.z&&n>V5?true:s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
 /* r:1 pasa una canción a Rock español, pero no en las partidas guardadas antes de que existiera la categoría (hasta la canción 1972) */
 const catOf=(s,n=SONGS.length)=>s.r&&n>V3?'rocke':s.c;
 /* e:[...] son las otras categorías en las que también sale, sin contar en las partidas guardadas antes (hasta la canción 2102) */
