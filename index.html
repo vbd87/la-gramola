@@ -267,6 +267,7 @@ const LV={n:'Fácil',p:'Pro',e:'Experto'},LVT={n:2,p:5,e:3},MAX=5;
 const DEC={3:'#6f5b4a',4:'#6f5b4a',5:'#8f4d28',6:'#c04a16',7:'#8d6500',8:'#b0276b',9:'#6d42b8',0:'#3b5bc0',1:'#1b78a8',2:'#4a7a1e'};
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COUNT='https://gramola-contador.vbd87.workers.dev/partida',tally=()=>{if(!WEB||!COUNT||location.hostname!=='vbd87.github.io')return;try{fetch(COUNT,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch(e){}}; /* suma una partida a la ciudad; no envía nada más y, si falla, no pasa nada */
 const WEB=!!window.GRAMOLA_WEB; /* fuera de Claude la canción puede sonar dentro de la página */
 const fresh=()=>({v:1,view:'setup',cfg:{teams:[{n:'Equipo 1',l:'n',e:FIRST[0],k:0},{n:'Equipo 2',l:'n',e:FIRST[1],k:1}],cats:DEF('songs'),goal:10,secs:30,len:5,mode:'full',v10:1,v9:1,v8:1,v2:1,v3:1,v4:1,v5:1,v6:1,v7:1,kind:'songs',lang:'all',here:WEB},used:[],g:null});
 let S=fresh(),hist=[],over=null,viewT=null,drag=null,beeped=0,ac=null,lock=null,late=false;
@@ -730,7 +731,7 @@ const act={
  all(){act.none();S.cfg.cats.push(...ofKind(S.cfg.kind).map(c=>c[0]))},none(){S.cfg.cats=S.cfg.cats.filter(c=>KIND[c]!==S.cfg.kind)},
  take(){load(offer);offer=null;hist=[];viewT=null},keep(){offer=null},
  goal(v){S.cfg.goal=+v},secs(v){S.cfg.secs=+v},mode(v){S.cfg.mode=v;const g=G();if(S.view==='play'&&g?.phase==='listen')g.full=v==='full'},wide(v){S.cfg.wide=v==='1';viewT=null},more(v){S.cfg.more=v==='1'},again(v){S.cfg.again=v==='1'},home(){hush();const g=G();if(S.view==='play'&&g?.phase==='place'&&S.cfg.secs&&(g.end||g.wait)){g.left=leftMs();g.end=null;back2=true}if(g)g.wait=false;intro=true},resume(){intro=false;const g=G();if(back2&&g?.phase==='place'&&S.cfg.secs&&!g.end)g.end=Date.now()+leftMs();back2=false},here(v){S.cfg.here=v==='1';if(v!=='1'){hush();const g=G();if(g){g.wait=false;if(g.phase==='listen')g.full=S.cfg.mode==='full'}}if(S.view==='play'&&S.cfg.here)G().full=false},
- start(){if(needs()){tried=true;if(S.view==='end')act.setup();setTimeout(()=>{const e=document.getElementById('cerr');if(!e)return;const h=document.getElementById('ch');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});return}tried=false;start();if(WEB)navigator.storage?.persist?.().catch(()=>{});scrollTo(0,0)},setup(){hush();S.view='setup';S.g=null;hist=[]},
+ start(){if(needs()){tried=true;if(S.view==='end')act.setup();setTimeout(()=>{const e=document.getElementById('cerr');if(!e)return;const h=document.getElementById('ch');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});return}tried=false;start();tally();if(WEB)navigator.storage?.persist?.().catch(()=>{});scrollTo(0,0)},setup(){hush();S.view='setup';S.g=null;hist=[]},
  go(){snap();G().phase='place';G().wait=false;if(G().full)G().seen=G().song;if(S.cfg.secs&&G().left!==0)G().end=Date.now()+leftMs()},
  back(){if(!mayHear())return;const g=G();g.wait=false;g.left=S.cfg.secs?leftMs():null;g.end=null;g.phase='listen'},
  pause(){const g=G();if(g.end){g.left=leftMs();g.end=null}else g.end=Date.now()+leftMs()},
