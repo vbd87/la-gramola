@@ -339,7 +339,13 @@ const nz=t=>t.toLowerCase().replace(/&/g,' and ').replace(/ß/g,'ss').replace(/�
 let nuestras=null;const propia=(t,a)=>{if(!nuestras){nuestras={};for(const s of SONGS)if(KIND[s.c]==='songs')for(const q of[nz(s.a),...quien(s.a)])nuestras[nz(limpio(s.t))+'|'+q]??=s}const b=nz(limpio(t));for(const q of[nz(a),...quien(a)]){const s=nuestras[b+'|'+q];if(s)return s}};
 /* las canciones de una lista que no son del juego se guardan con la partida, para poder seguirla sin conexión con el servicio */
 const alta=L=>{for(const l of Object.values(L||{}))for(const s of l.s)if(s&&s.id&&!byId[s.id])byId[s.id]={...s,c:'lista',l:'',f:'https://open.spotify.com/track/'+s.id}};
-const deLista=()=>[...new Set((S.cfg.lists||[]).flatMap(k=>S.lx?.[k]?.s||[]).map(s=>s.id||s))].map(i=>byId[i]).filter(Boolean);
+/* bandas sonoras elegidas junto a listas de Spotify; si una canción está en las dos, vale la de la banda sonora */
+const conB=()=>isL()&&S.cfg.cats.some(c=>KIND[c]==='bso');
+const deLista=()=>{const L=[...new Set((S.cfg.lists||[]).flatMap(k=>S.lx?.[k]?.s||[]).map(s=>s.id||s))].map(i=>byId[i]).filter(Boolean);if(!conB())return L;
+  const C=S.cfg.cats.filter(c=>KIND[c]==='bso'),B=SONGS.filter(s=>!gone(s)&&C.some(c=>inCat(s,c))),I=new Set(B.map(s=>s.id)),P=new Set(B.map(s=>s.p)),T=new Map(B.map(s=>[nz(s.t),s.y]));
+  return[...L.filter(s=>!I.has(s.id)&&!P.has(s.p)&&!(Math.abs(T.get(nz(s.t))-s.y)<3)),...B]};
+/* solo bandas sonoras: 'bso' (se puede pasar con un enlace); con alguna lista de Spotify: 'list' */
+const tipo=()=>{const c=S.cfg;if(c.kind==='songs')return;const k=!(c.lists||[]).length&&c.cats.length?'bso':'list';if(k!==c.kind){c.kind=k;c.lang='all'}};
 const trae=async(r)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const q=await fetch(SERV+r,{credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});if(q.status===404)throw'no';if(!q.ok)throw'mal';return await q.json()}finally{clearTimeout(t)}};
 /* las listas grandes van enteras en su propio archivo, con el año ya contrastado; el servicio solo da las 100 primeras */
 async function entera(id){const q=await fetch('listas/'+id+'.json',{cache:'no-cache'});if(!q.ok)throw'mal';const d=await q.json(),v=new Set(),s=[];
@@ -360,13 +366,13 @@ async function carga(k){const x=S.lx?.[k];if(x&&Date.now()-x.at<6048e5&&(x.e&&Ma
 const limpia=k=>{const q=Object.keys(S.lx).sort((a,b)=>S.lx[b].at-S.lx[a].at);for(const i of q.slice(10))if(i!==k&&!S.cfg.lists?.includes(i))delete S.lx[i]};
 /* k: 'p'+id de lista o 'a'+id de disco */
 async function elige(k,mia){const c=S.cfg;c.lists=c.lists||[];aviso='';
-  if(c.lists.includes(k)){c.lists=c.lists.filter(x=>x!==k);pinta(1);return}
+  if(c.lists.includes(k)){c.lists=c.lists.filter(x=>x!==k);tipo();pinta(1);return}
   if(cargando[k])return;if(c.lists.length>=15){aviso='Máximo 15 listas a la vez. Quitad alguna.';pinta();return}
-  if(c.kind!=='list'){c.kind='list';c.cats=[]}
+  if(!c.kind||c.kind==='songs'){c.kind='list';c.cats=[]}
   if(!await carga(k)){pinta();return}
   if(mia){S.mine=[{k,n:S.lx[k].n,img:S.lx[k].img},...(S.mine||[]).filter(m=>m.k!==k)].slice(0,12);busca=''}
   if(S.view!=='setup'){save();return}
-  if(S.cfg.kind==='list'&&!S.cfg.lists?.includes(k))(S.cfg.lists=S.cfg.lists||[]).push(k);
+  if(S.cfg.kind!=='songs'&&!S.cfg.lists?.includes(k)){(S.cfg.lists=S.cfg.lists||[]).push(k);tipo()}
   limpia(k);pinta(1)}
 /* el número de canciones con esos años, en directo */
 const cuantas=()=>{const n=pool().length;for(const x of app.querySelectorAll('[data-nc]'))x.textContent=picked().length?plural(n,'canción','canciones'):S.cfg.kind==='songs'?'0 canciones':'elegid una lista';const p=document.getElementById('poc');if(p)p.textContent=pocas()};
@@ -391,15 +397,15 @@ const tarjeta=(k,n,im,sub,on,del)=>`<div class="ls ${cargando[k]?'busy':''}"><bu
 function estantes(){const c=S.cfg,sel=c.lists||[],w=nz(busca),va=t=>!w||w.split(' ').every(x=>nz(t).includes(x)),G=[],num=k=>{const n=S.lx?.[k]?.s.length||ENT[k.slice(1)];return n?mil(n)+' canciones':''};
   const add=(g,L)=>{if(L.length)G.push([g,L])},L1=(k,n,img,d)=>tarjeta(k,n,img?[img]:[],num(k),c.kind==='list'&&sel.includes(k),d);
   if(WEB)add('Vuestras listas',(S.mine||[]).filter(m=>va(m.n)).map(m=>L1(m.k,m.n,m.img,1)));
-  const bs=ofKind('bso').filter(x=>va(x[1]+' bandas sonoras peliculas series')).map(([k,n])=>tarjeta(k,n,WEB?BIM[k]||[]:[],plural(inPlayB(k),'canción','canciones'),c.kind==='bso'&&c.cats.includes(k)));
+  const bs=ofKind('bso').filter(x=>va(x[1]+' bandas sonoras peliculas series')).map(([k,n])=>tarjeta(k,n,WEB?BIM[k]||[]:[],plural(inPlayB(k),'canción','canciones'),c.kind!=='songs'&&c.cats.includes(k)));
   if(WEB){const gs=[...new Set(LIS.map(l=>l[2]))];gs.forEach((g,i)=>{add(g,LIS.filter(l=>l[2]===g&&va(l[1]+' '+g+' '+(l[4]||''))).map(l=>L1('p'+l[0],l[1],l[3])));if(i===1)add('Bandas sonoras',bs)})}else add('Bandas sonoras',bs);
   const vista=w?'':G.some(x=>x[0]===grupo)?grupo:G[0]?.[0],V=w?G:G.filter(x=>x[0]===vista),P=pool(),t=picked(),ys=P.map(s=>s.y).sort((a,b)=>a-b),junt=c.kind==='list'&&P.length&&ys[Math.floor(ys.length*.95)]-ys[Math.floor(ys.length*.05)]<13;
   return `${aviso?`<p class="err" role="alert"><b aria-hidden="true">!</b>${esc(aviso)}</p>`:tried&&needs()?`<p class="err" id="cerr" role="alert"><b aria-hidden="true">!</b>${needs()}</p>`:''}
-  ${t.length?`<div class="picked" role="status"><p><span data-nc>${plural(P.length,'canción','canciones')}</span> para jugar${t.length>1?', de '+t.length+' listas':''}</p><div>${t.map(k=>{const q=c.kind==='list'?nomb(k):CATS.find(x=>x[0]===k)[1];return btn((c.kind==='list'?'lista:':'bsol:')+k,`${esc(q)} <i aria-hidden="true">✕</i>`,'',`aria-label="Quitar ${esc(q)}"`)}).join('')}</div>${junt?'<small>Casi todas son de los mismos años. Con otra lista más habrá más que ordenar.</small>':''}${t.filter(k=>c.kind==='list'&&S.lx[k]?.cien).map(k=>`<small>De «${esc(nomb(k))}» llegan las 100 primeras, que es lo que Spotify deja leer.</small>`).join('')}<p>${btn('glos','Ver canciones')}${t.length>1?btn('none','Quitar todas'):''}</p></div>`:''}
+  ${t.length?`<div class="picked" role="status"><p><span data-nc>${plural(P.length,'canción','canciones')}</span> para jugar${t.length>1?', de '+t.length+' listas':''}</p><div>${t.map(k=>{const l=k.length>12,q=l?nomb(k):CATS.find(x=>x[0]===k)[1];return btn((l?'lista:':'bsol:')+k,`${esc(q)} <i aria-hidden="true">✕</i>`,'',`aria-label="Quitar ${esc(q)}"`)}).join('')}</div>${junt?'<small>Casi todas son de los mismos años. Con otra lista más habrá más que ordenar.</small>':''}${t.filter(k=>c.kind==='list'&&S.lx[k]?.cien).map(k=>`<small>De «${esc(nomb(k))}» llegan las 100 primeras, que es lo que Spotify deja leer.</small>`).join('')}<p>${btn('glos','Ver canciones')}${t.length>1?btn('none','Quitar todas'):''}</p></div>`:''}
   ${w?'':`<div class="grs shelf" data-g="g" role="group" aria-label="Tipos de lista">${G.map(([g])=>btn('grupo:'+g,esc(g),'',`aria-pressed="${g===vista}"`)).join('')}</div>`}
   ${V.map(([g,L])=>`${w?`<h5>${esc(g)}</h5>`:''}<div class="shelf ${w?'all':L.length>5?'dos':''}" data-g="${esc(g)}">${L.join('')}</div>`).join('')}
   ${w?`<p style="margin-top:14px">${V.length?'¿No está la que buscáis?':'No hay ninguna lista con ese nombre en el juego.'}${WEB?' Se puede usar cualquiera de Spotify: abridla allí, tocad Compartir y Copiar enlace, y volved aquí a pegarlo.':''}</p>${WEB?`<p><a class="bus" href="https://open.spotify.com/search/${encodeURIComponent(busca.trim())}/playlists" target="_blank" rel="noopener noreferrer">Buscar «${esc(busca.trim())}» en Spotify</a></p>`:''}`:''}`}
-let grupo='';const nomb=k=>LIS.find(l=>'p'+l[0]===k)?.[1]||corto(S.lx?.[k]?.n||'Lista'),corto=t=>t.length>46?t.slice(0,44).trim()+'…':t;
+let grupo='',otra={};const nomb=k=>LIS.find(l=>'p'+l[0]===k)?.[1]||corto(S.lx?.[k]?.n||'Lista'),corto=t=>t.length>46?t.slice(0,44).trim()+'…':t;
 const inPlayB=k=>SONGS.filter(s=>!gone(s)&&inCat(s,k)).length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COUNT='https://gramola-contador.vbd87.workers.dev/partida',tally=()=>{if(!WEB||!COUNT||location.hostname!=='vbd87.github.io')return;try{fetch(COUNT,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch(e){}}; /* suma una partida a la ciudad; no envía nada más y, si falla, no pasa nada */
@@ -460,7 +466,7 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const Y0=1945,Y1=2025,span=()=>[S.cfg.y0??Y0,S.cfg.y1??Y1];
 /* 1945 es el tope de abajo: incluye también lo anterior. Lo que no tiene letra vale para cualquier idioma */
 const okYear=(s,k)=>((k.y0??Y0)===Y0||s.y>=k.y0)&&((k.y1??Y1)===Y1||s.y<=k.y1),okLang=(s,k)=>!k.lang||k.lang==='all'||s.l==='x'||s.l===k.lang,suits=(s,k,n=SONGS.length)=>KIND[s.c]===k.kind&&k.cats.some(c=>inCat(s,c,n))&&okYear(s,k)&&okLang(s,k);
-const inPlay=k=>SONGS.filter(s=>!gone(s)&&inCat(s,k)&&okYear(s,S.cfg)&&okLang(s,S.cfg)).length,picked=()=>isL()?(S.cfg.lists||[]).filter(k=>S.lx?.[k]):ofKind(S.cfg.kind).map(c=>c[0]).filter(c=>S.cfg.cats.includes(c)&&inPlay(c)),avail=()=>ofKind(S.cfg.kind).map(c=>c[0]).filter(inPlay);
+const inPlay=k=>SONGS.filter(s=>!gone(s)&&inCat(s,k)&&okYear(s,S.cfg)&&okLang(s,S.cfg)).length,picked=()=>isL()?[...(S.cfg.lists||[]).filter(k=>S.lx?.[k]),...ofKind('bso').map(c=>c[0]).filter(c=>S.cfg.cats.includes(c)&&inPlay(c))]:ofKind(S.cfg.kind).map(c=>c[0]).filter(c=>S.cfg.cats.includes(c)&&inPlay(c)),avail=()=>ofKind(S.cfg.kind).map(c=>c[0]).filter(inPlay);
 let tried=false;
 function pool(){return isL()?deLista().filter(s=>okYear(s,S.cfg)):SONGS.filter(s=>!gone(s)&&suits(s,S.cfg))}
 const few=()=>pool().length<S.cfg.teams.length*S.cfg.goal+10;
@@ -480,7 +486,7 @@ function fresher(L){const at=new Map(S.used.map((i,k)=>[i,k]));return[...L.filte
 function insert(t,i){const y=byId[i].y;let k=t.c.findIndex(c=>byId[c].y>y);if(k<0)k=t.c.length;t.c.splice(k,0,i)}
 function fits(t,pos,y){const c=cards(t);return(pos===0||c[pos-1].y<=y)&&(pos===c.length||c[pos].y>=y)}
 /* una partida nueva empieza sin categorías marcadas */
-function blank(){if(WEB){S.cfg.kind='list';S.cfg.lang='all';delete S.cfg.y0;delete S.cfg.y1}S.cfg.cats=[];S.cfg.lists=[];aviso=busca='';tried=false}
+function blank(){if(WEB){S.cfg.kind='list';S.cfg.lang='all';delete S.cfg.y0;delete S.cfg.y1}S.cfg.cats=[];S.cfg.lists=[];otra={};aviso=busca='';tried=false}
 function start(){
   const one=S.cfg.teams.length===1;
   S.g={teams:S.cfg.teams.map((t,k)=>({n:t.n.trim()||'Equipo '+(k+1),l:t.l,c:[],f:one?5:LVT[t.l]})),turn:0,round:1,deck:[],win:null,seed:Math.floor(Math.random()*SEEDS),n:isL()?0:SONGS.length};G().deck=fresher(isL()?shuffle(pool().map(s=>s.id)):order(G(),S.cfg));
@@ -501,7 +507,7 @@ function awards(){const g=G(),L=g.log||[],A=[],top=(f,min)=>{const v=g.teams.map
   add(coop()?null:top(k=>L.filter(l=>l[3]===k&&l[1]!==k).length,1),'🥷','Guante blanco',(n,m)=>`${n}, ${plural(m,'robo','robos')}`);
   add(top(k=>{let b=0,c=0;for(const l of L)if(l[1]===k){c=l[2]?c+1:0;b=Math.max(b,c)}return b},2),'🔥','Mejor racha',(n,m)=>`${n}, ${m} seguidas`);
   const h=L.filter(l=>!l[2]&&l[4]>1&&byId[l[0]]).sort((a,b)=>b[4]-a[4])[0];if(h)A.push(['🤯','La más difícil',`«${esc(byId[h[0]].t)}», de ${byId[h[0]].y}`]);
-  add(top(k=>L.filter(l=>l[1]===k&&l[5]).length,2),'👂','Oído fino',(n,m)=>`${n}, ${m} con título y ${WHO(S.cfg.kind==='bso')}`);
+  add(top(k=>L.filter(l=>l[1]===k&&l[5]).length,2),'👂','Oído fino',(n,m)=>`${n}, ${m} con título y ${QN()}`);
   return A.slice(0,3)}
 /* la canción de la victoria: la última que se llevó quien gana */
 function anthem(){const g=G(),l=(g.log||[]).filter(l=>g.win.includes(l[3])).pop(),s=l&&byId[l[0]];return WEB&&S.cfg.here&&!g.lost&&s?.p?s:null}
@@ -514,7 +520,7 @@ function cheer(){let n=0;const go=()=>{if(S.view!=='end'||intro)return;party(Mat
 const isB=s=>KIND[s.c]==='bso',ASK=(l,s)=>[...(s.c==='score'?[]:['t']),'a',...(l==='e'?['y']:[])],WHO=b=>b?'película o serie':'artista';
 const join=L=>L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
 const NAMED=(l,s=song())=>join(ASK(l,s).map(k=>k==='t'?'título':k==='a'?WHO(isB(s)):'año'));
-const TA=()=>'título y '+WHO(S.cfg.kind==='bso');
+const QN=()=>conB()?'artista (o película o serie)':WHO(S.cfg.kind==='bso'),TA=()=>'título y '+QN();
 function named(l,m){return l==='n'||ASK(l,song()).every(k=>m[k])}
 function outcome(){
   const g=G(),y=song().y,ok=fits(cur(),g.pos,y),r={ok,win:null,tok:0,lines:[]},a=cur();
@@ -626,7 +632,7 @@ ${ART()}<div class="acts">${btn('start','Empezar partida','big')}</div><div clas
 ${c.teams.length<6?btn('add','Añadir equipo','line'):''}<div id="pal">${palUI()}</div><p class="note">${c.teams.length===1?'Con un solo equipo jugáis en cooperativo: cinco fichas y perdéis una con cada fallo.':`Ganan todos igual: el primero que llegue a ${c.goal} cartas. El nivel cambia lo que hace falta para llevarse cada una. Cada equipo puede tener el suyo, así se iguala la partida.`}</p>
 <dl class="lv"><dt>Fácil</dt><dd>Basta con colocar bien la carta.${c.teams.length>1?' Empezáis con 2 fichas y ganáis otra cada vez que digáis '+TA()+'.':''}</dd><dt>Pro</dt><dd>Hay que colocarla bien y decir ${TA()}${c.teams.length>1?', también para robar. Empezáis con 5 fichas y no se ganan más, pero la del robo vuelve si sale bien.':'.'}</dd><dt>Experto</dt><dd>Lo mismo que en Pro, y además el año exacto.${c.teams.length>1?' Empezáis con 3 fichas.':''}</dd></dl></section>
 <section class="big3"><h3>Con qué canciones</h3><div class="kinds">${[['list','Con listas',WEB?'Listas famosas, bandas sonoras o la vuestra de Spotify':'Disney, dibujos, cine y series'],['songs','Por géneros',WEB?'Un popurrí con las canciones de todas las listas':'Pop, rock, indie, latino… Podéis combinarlos']][WEB?'slice':'reverse']().map(([k,t,d])=>btn('kind:'+k,`${t}<small>${d}</small>`,'',`aria-pressed="${k==='songs'?c.kind==='songs':!!c.kind&&c.kind!=='songs'}"`)).join('')}</div>
-${c.kind&&c.kind!=='songs'?`<div id="ch" tabindex="-1">${WEB?`<div class="find"><input id="lq" type="search" autocomplete="off" autocapitalize="off" value="${esc(busca)}" placeholder="Buscar lista o pegar enlace" aria-label="Buscar una lista o pegar un enlace de Spotify">${btn('pegar','Pegar enlace de Spotify')}</div>`:''}<div id="lists">${estantes()}</div></div>${c.kind==='bso'?'<p class="note">En las bandas sonoras se adivina el año de estreno. En lugar del artista, decís la película o serie.</p>':WEB?'':'<p class="note">Las listas de Spotify están en la versión web del juego.</p>'}`:''}
+${c.kind&&c.kind!=='songs'?`<div id="ch" tabindex="-1">${WEB?`<div class="find"><input id="lq" type="search" autocomplete="off" autocapitalize="off" value="${esc(busca)}" placeholder="Buscar lista o pegar enlace" aria-label="Buscar una lista o pegar un enlace de Spotify">${btn('pegar','Pegar enlace de Spotify')}</div>`:''}<div id="lists">${estantes()}</div></div>${c.kind==='bso'||conB()?'<p class="note">En las bandas sonoras se adivina el año de estreno. En lugar del artista, decís la película o serie.</p>':WEB?'':'<p class="note">Las listas de Spotify están en la versión web del juego.</p>'}`:''}
 ${c.kind!=='songs'?'':`<h4>Idioma</h4><div class="chips">${[['all','Todos los idiomas'],['es','Solo español']].map(([k,v])=>chip('lang:'+k,(c.lang==='es')===(k==='es'),v)).join('')}</div>
 <h4 id="ch" tabindex="-1">Categorías</h4>${tried&&needs()?`<p class="err" id="cerr" role="alert"><b aria-hidden="true">!</b>${needs()}</p>`:''}<div class="row" style="margin-bottom:12px">${btn('all','Marcar todas','line',avail().every(x=>c.cats.includes(x))?'disabled':'')}${btn('none','Quitar todas','line',picked().length?'':'disabled')}${btn('glos','Ver canciones','line')}</div><div class="chips" role="group" aria-labelledby="ch">${catsUI(c.kind).map(([k,v])=>{const n=inPlay(k);return btn('cat:'+k,v+' <small>'+n+'</small>','chip',`aria-pressed="${!!n&&c.cats.includes(k)}" ${n?'':'disabled'}`)}).join('')}</div>${avail().length<ofKind(c.kind).length?`<p class="note">En gris, las que se quedan sin canciones ${c.lang==='es'?'en español':'en esos años'}.</p>`:''}<p style="margin-top:10px"><b data-total>${total()}</b></p><p class="note" style="margin-top:2px">${c.kind==='bso'?`«Sin letra» son temas instrumentales, como el de Star Wars: solo hay que decir de qué película o serie son.${c.lang==='es'?' Suenan con cualquier idioma, así que quitadla si queréis todo en español.':''}`:'Entre partidas no se repiten hasta agotarlas.'}</p>`}${c.kind?`
 <h4>Entre qué años jugáis</h4><p><b id="yt" role="status">${yearText()}</b>, <span data-nc>${picked().length||c.kind==='songs'?plural(pool().length,'canción','canciones'):'elegid una lista'}</span></p>
@@ -907,10 +913,10 @@ const act={
  play(){G().bad=null;G().full=false;act.go();const g=G();g.end=null;g.left=null;g.wait=true;sound()},snd(){if(S.view==='play'&&!mayHear())return;if(S.view==='end'){if(aud)aud.paused?aud.play():aud.pause();else hymn();return}if(!aud||aud.ended)sound();else{aud.quieto=!aud.paused;aud.paused?aud.play():aud.pause()}},peek(){G().peek=!G().peek},
  add(){const t=S.cfg.teams;t.push({n:'Equipo '+(t.length+1),l:'n',e:FIRST.find(e=>!t.some(x=>x.e===e)),k:COL.findIndex((_,c)=>!t.some(x=>x.k===c))})},
  del(i){S.cfg.teams.splice(+i,1)},
- kind(k){const c=S.cfg;if(c.kind===k||k==='list'&&c.kind==='bso')return;c.kind=k;c.cats=[];c.lists=[];aviso=busca='';if(k==='list')c.lang='all';tried=false;delete c.y0;delete c.y1},lang(k){S.cfg.lang=k},
- grupo(k){grupo=k},lista(k){if(S.view==='setup')elige(k)},bsol(k){const c=S.cfg;aviso='';if(c.kind!=='bso'){c.kind='bso';c.cats=[];c.lists=[];c.lang='all'}act.cat(k)},olvida(k){S.mine=(S.mine||[]).filter(m=>m.k!==k);S.cfg.lists=(S.cfg.lists||[]).filter(x=>x!==k)},
+ kind(k){const c=S.cfg;if(c.kind===k||k==='list'&&c.kind==='bso')return;const o={};for(const x of['kind','cats','lists','lang','y0','y1'])o[x]=c[x];if(c.kind)otra[c.kind==='songs'?'songs':'list']=o;delete c.y0;delete c.y1;Object.assign(c,{cats:[],lists:[],lang:k==='list'?'all':c.lang,kind:k},otra[k]);aviso=busca='';tried=false},lang(k){S.cfg.lang=k},
+ grupo(k){grupo=k},lista(k){if(S.view==='setup')elige(k)},bsol(k){const c=S.cfg;aviso='';if(!c.kind||c.kind==='songs'){c.kind='list';c.cats=[];c.lists=[];c.lang='all'}act.cat(k);tipo()},olvida(k){S.mine=(S.mine||[]).filter(m=>m.k!==k);S.cfg.lists=(S.cfg.lists||[]).filter(x=>x!==k);tipo()},
  cat(k){const c=S.cfg.cats,i=c.indexOf(k);i<0?c.push(k):c.splice(i,1)},
- all(){act.none();S.cfg.cats.push(...ofKind(S.cfg.kind).map(c=>c[0]))},none(){S.cfg.lists=[];S.cfg.cats=S.cfg.cats.filter(c=>KIND[c]!==S.cfg.kind)},
+ all(){act.none();S.cfg.cats.push(...ofKind(S.cfg.kind).map(c=>c[0]))},none(){S.cfg.lists=[];S.cfg.cats=S.cfg.cats.filter(c=>(KIND[c]==='songs')!==(S.cfg.kind==='songs'));tipo()},
  take(){load(offer);offer=null;hist=[];viewT=null},keep(){offer=null},
  goal(v){S.cfg.goal=+v},secs(v){S.cfg.secs=+v},mode(v){S.cfg.mode=v;const g=G();if(S.view==='play'&&g?.phase==='listen')g.full=v==='full'},wide(v){S.cfg.wide=v==='1';viewT=null},more(v){S.cfg.more=v==='1'},again(v){S.cfg.again=v==='1'},home(){hush();const g=G();if(S.view==='play'&&g?.phase==='place'&&S.cfg.secs&&(g.end||g.wait)){g.left=leftMs();g.end=null;back2=true}if(g)g.wait=false;intro=true},resume(){intro=false;const g=G();if(back2&&g?.phase==='place'&&S.cfg.secs&&!g.end)g.end=Date.now()+leftMs();back2=false},here(v){S.cfg.here=v==='1';if(v!=='1'){hush();const g=G();if(g){g.wait=false;if(g.phase==='listen')g.full=S.cfg.mode==='full'}}if(S.view==='play'&&S.cfg.here)G().full=false},
  start(){if(needs()){tried=true;if(S.view==='end')act.setup();setTimeout(()=>{const e=document.getElementById('cerr');if(!e)return;const h=document.getElementById('ch');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});return}tried=false;start();tally();if(WEB)navigator.storage?.persist?.().catch(()=>{});scrollTo(0,0)},setup(){hush();S.view='setup';S.g=null;hist=[]},
@@ -947,13 +953,13 @@ const RULES=()=>`<h2>Cómo se juega</h2><p>Gana quien antes reúna las cartas ac
 <h3>El año</h3><p>Cuenta el año en que se publicó por primera vez la versión que suena, en single o en disco. No vale el de una remasterización ni el que muestre Spotify.</p><p style="margin-top:8px">En bandas sonoras cuenta el año de estreno original de la película o la serie, aunque a España llegara más tarde. Si el tema no tiene letra, basta con decir de qué película o serie es.</p><div class="row"><button data-d="close" class="big">Entendido</button></div>`;
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /* listado sin años, por artista, para no dar pistas. k: una lista ('p…' o 'a…') o una categoría; sin k, lo elegido */
-function glossary(k){const lista=k&&k.length>12,una=k&&!lista,gen=S.cfg.kind==='songs'&&!k,todas=()=>SONGS.filter(s=>!gone(s)&&KIND[s.c]==='songs'),b=una?KIND[k]==='bso':!lista&&S.cfg.kind==='bso',cat=x=>x?.[1]||'';
+function glossary(k){const lista=k&&k.length>12,una=k&&!lista,gen=S.cfg.kind==='songs'&&!k,todas=()=>SONGS.filter(s=>!gone(s)&&KIND[s.c]==='songs'),b=una?KIND[k]==='bso':!lista&&S.cfg.kind==='bso',mz=!k&&conB(),cat=x=>x?.[1]||'';
   const deK=q=>q==='*'?todas():q==='='?pool():SONGS.filter(s=>!gone(s)&&inCat(s,q)),ord=L=>[...L].sort((a,b)=>a.a.localeCompare(b.a,'es',{sensitivity:'base'})||a.t.localeCompare(b.t,'es'));
   let L=ord(lista?S.lx[k].s.map(s=>byId[s.id||s]).filter(Boolean):una?deK(k):gen&&!picked().length?todas():pool());
-  const T=lista?nomb(k):una?cat(CATS.find(x=>x[0]===k)):'Canciones de la partida',puesta=lista?S.cfg.kind==='list'&&S.cfg.lists?.includes(k):una&&S.cfg.cats.includes(k);
-  dlg.innerHTML=`<h2>${esc(T)}</h2><p id="gc"></p>${gen?`<label class="gsel">Ver <select id="gs">${picked().length?'<option value="=">Las elegidas</option>':''}<option value="*">Todas</option>${ofKind('songs').map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('')}</select></label>`:''}<input id="gq" type="search" placeholder="Buscar título o ${WHO(b)}" aria-label="Buscar en el listado" style="margin-top:14px"><p class="note" id="gn" role="status"></p><ul class="glos sin" id="gl"></ul><label class="vera"><input type="checkbox" id="gy"> Enseñar los años (da ventaja)</label><div class="row">${k?`<button data-d="usar" data-k="${esc(k)}" class="big">${puesta?'Quitar de la partida':'Jugar con esta lista'}</button><button data-d="close" class="line">Cerrar</button>`:'<button data-d="close" class="big">Cerrar</button>'}</div>`;
+  const T=lista?nomb(k):una?cat(CATS.find(x=>x[0]===k)):'Canciones de la partida',puesta=lista?S.cfg.kind!=='songs'&&S.cfg.lists?.includes(k):una&&S.cfg.cats.includes(k);
+  dlg.innerHTML=`<h2>${esc(T)}</h2><p id="gc"></p>${gen?`<label class="gsel">Ver <select id="gs">${picked().length?'<option value="=">Las elegidas</option>':''}<option value="*">Todas</option>${ofKind('songs').map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('')}</select></label>`:''}<input id="gq" type="search" placeholder="Buscar título o ${mz?'artista':WHO(b)}" aria-label="Buscar en el listado" style="margin-top:14px"><p class="note" id="gn" role="status"></p><ul class="glos sin" id="gl"></ul><label class="vera"><input type="checkbox" id="gy"> Enseñar los años (da ventaja)</label><div class="row">${k?`<button data-d="usar" data-k="${esc(k)}" class="big">${puesta?'Quitar de la partida':'Jugar con esta lista'}</button><button data-d="close" class="line">Cerrar</button>`:'<button data-d="close" class="big">Cerrar</button>'}</div>`;
   const $=q=>dlg.querySelector(q),q=$('#gq'),show=()=>{const y=$('#gy').checked,w=flat(q.value.trim()),r=L.filter(s=>!w||flat(s.t+' '+s.a+(y?' '+s.y:'')).includes(w));
-    $('#gc').textContent=plural(L.length,'canción','canciones')+', por orden alfabético de '+(b?'película o serie':'artista')+(y?'.':' y sin años, para no dar pistas.');
+    $('#gc').textContent=plural(L.length,'canción','canciones')+', por orden alfabético de '+(mz?QN():b?'película o serie':'artista')+(y?'.':' y sin años, para no dar pistas.');
     $('#gn').textContent=r.length===L.length?'':r.length?plural(r.length,'resultado','resultados'):'Ninguna canción coincide.';$('#gl').classList.toggle('sin',!y);
     $('#gl').innerHTML=r.map(s=>`<li>${y?`<b>${s.y}</b>`:''}<span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span>${y?`<a href="${esc(s.f)}" target="_blank" rel="noopener" aria-label="Fuente de ${esc(s.t)}">${(s.f.match(/discogs|spotify|youtube|apple|fandom/)||['wikipedia'])[0].replace(/^./,x=>x.toUpperCase())}</a>`:''}</li>`).join('')};
   q.oninput=show;$('#gy').onchange=show;if(gen)$('#gs').onchange=e=>{L=ord(deK(e.target.value));show()};show();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;q.blur()}
@@ -986,7 +992,7 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(k==='copy'){copy();return}
   if(k==='paste'){paste();return}
   if(k==='full'){const d=document,e=d.documentElement;try{const p=fsOn()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>{})}catch(x){}return}
-  if(k==='start'&&v!=='ya'&&S.view==='setup'&&S.cfg.kind==='bso'&&!needs()){const c=picked(),q=(...a)=>c.some(x=>a.includes(x)),F=q('disney','cine','dibujos','score'),T=q('series','dibujos','score');dlg.innerHTML=`<h2>¿Qué año cuenta?</h2>${F?'<p><b>En las películas,</b> el año del estreno.</p>':''}${T?'<p><b>En las series,</b> el año en que empezó la serie, aunque la canción sea de una temporada posterior.</p>':''}<div class="row"><button data-a="start:ya" class="big">Empezar</button><button data-d="close" class="line">Volver</button></div>`;dlg.showModal();return}
+  if(k==='start'&&v!=='ya'&&S.view==='setup'&&(S.cfg.kind==='bso'||conB())&&!needs()){const c=picked(),q=(...a)=>c.some(x=>a.includes(x)),F=q('disney','cine','dibujos','score'),T=q('series','dibujos','score');dlg.innerHTML=`<h2>¿Qué año cuenta?</h2>${F?'<p><b>En las películas,</b> el año del estreno.</p>':''}${T?'<p><b>En las series,</b> el año en que empezó la serie, aunque la canción sea de una temporada posterior.</p>':''}<div class="row"><button data-a="start:ya" class="big">Empezar</button><button data-d="close" class="line">Volver</button></div>`;dlg.showModal();return}
   if(k==='rules'){dlg.innerHTML=RULES();dlg.showModal();dlg.scrollTop=0;return}
   if(k==='ask'){pay(v);return}
   if(k==='toca'){const e=app.querySelector('.maq svg'),m=[[523,0],[659,.13],[784,.26],[1047,.39],[784,.55],[1047,.68]],q=toques++%3;e.classList.remove('salta');void e.getBoundingClientRect();e.classList.add('salta');for(const c of e.querySelectorAll('.sello'))c.setAttribute('fill',['#1f7f52','#3a55b8','#d3392a'][q]);m.forEach(([f,d])=>setTimeout(beep,d*1000,f*[1,1.122,1.26][q],.16));return}
