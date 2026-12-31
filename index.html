@@ -578,7 +578,7 @@ function despierta(){const t=Date.now();
   if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=revive}catch(e){return}}
   acMal=ac.state!=='running';acT=ac.currentTime;acW=t;revive()}
 document.addEventListener('touchend',despierta,{capture:true,passive:true});document.addEventListener('visibilitychange',revive);
-function beep(f,d,w){if(!ac)return;revive();try{const o=ac.createOscillator(),v=ac.createGain();o.type=w||'triangle';o.frequency.value=f;v.gain.setValueAtTime(.25,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d,w,g=.25){if(!ac)return;revive();try{const o=ac.createOscillator(),v=ac.createGain();o.type=w||'triangle';o.frequency.value=f;v.gain.setValueAtTime(g,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function tick(){
   if(intro||S.view!=='play'||G().phase!=='place'||!S.cfg.secs||G().wait)return;
   const ms=leftMs(),s=Math.ceil(ms/1000),c=document.getElementById('clock');if(!c)return;
@@ -604,6 +604,10 @@ async function fondo(){if(!quiere()){calla();return}
 /* al tocar la gramola suena su melodía: la música se aparta un momento */
 const aparta=()=>{if(!mus)return;const{x,v}=mus,t=x.currentTime,g=musB.g;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(g*.2,t,.05);v.gain.setTargetAtTime(g,t+1.3,.4)};
 document.addEventListener('visibilitychange',()=>fondo());for(const e of['touchend','click'])document.addEventListener(e,()=>{if(!quiere())return;if(!ac)despierta();fondo()},{passive:true});
+/* la fecha del archivo que está abierto contra la del servidor; solo recarga en la portada y una vez por versión */
+async function alDia(){if(!WEB||!intro||document.hidden||dlg.open)return;try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),m=r.headers.get('last-modified'),a=Date.parse(m),b=Date.parse(document.lastModified);
+  if(!r.ok||!a||!b||a-b<5000||sessionStorage.gramolaV===m)return;sessionStorage.gramolaV=m;await Promise.all([location.pathname,'songs.js','listas.js','icons.js','qr.js'].map(u=>fetch(u,{cache:'reload'}).then(r=>r.blob())));if(intro&&!dlg.open)location.reload()}catch(e){}}
+if(WEB){setTimeout(alDia,1200);document.addEventListener('visibilitychange',alDia)}
 const ALT=()=>btn('musica','<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="'+(S.nomus?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12')+'"/></svg>','mus',`aria-label="Música de fondo" aria-pressed="${!S.nomus}"`);
 
 /* ---------- pantalla ---------- */
@@ -845,8 +849,7 @@ const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8a1f" d=
 const streak=(a,ok)=>{const n=runs(a,ok),o=a.r||0;return ok&&n>1?`<em class="run ${n>4?'r3':n>2?'r2':'r1'}">${FLAME}${n>4?`¡Imparables! ${n} seguidas`:n>2?`¡Racha de ${n}!`:'2 seguidas'}</em>`:!ok&&o>2?`<em class="run off">Se acabó la racha de ${o}</em>`:''};
 /* subida del año: siempre desde 1900 y frenando al llegar, para no dar pistas al empezar */
 let roll=null,rolling=false;
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function verdict(){if(S.view!=='play'||intro||G().phase!=='reveal')return;const o=outcome();if(o.ok||o.st){party();beep(523,.12);setTimeout(beep,130,659,.12);setTimeout(beep,260,784,.3)}else{beep(220,.2,'sawtooth');setTimeout(beep,220,165,.35,'sawtooth')}}
+function verdict(){if(S.view!=='play'||intro||G().phase!=='reveal')return;const o=outcome();if(o.ok||o.st){party();beep(523,.22,'triangle',.7);setTimeout(beep,130,659,.22,'triangle',.7);setTimeout(beep,260,784,.6,'triangle',.85)}else{beep(220,.28,'sawtooth',.62);setTimeout(beep,220,165,.55,'sawtooth',.62)}}
 const TIRA=[1890,2035];
 /* huecos elegidos, el de quien juega y los de los robos, por orden de años */
 const zonas=()=>{const g=G(),c=cards(cur()),o=outcome();return[{t:cur(),p:g.pos,si:o.ok},...g.st.map(s=>({t:g.teams[s.t],p:s.pos,si:o.st===s}))].sort((x,y)=>x.p-y.p).map(z=>({...z,a:c[z.p-1]?.y??TIRA[0],b:c[z.p]?.y??TIRA[1],x:where(c,z.p)}))};
@@ -860,7 +863,7 @@ function endRoll(){if(!roll)return;cancelAnimationFrame(roll.f);clearTimeout(rol
 function startRoll(){const p=app.querySelector('.pop.sube'),e=p.querySelector('.roll'),b=e.querySelector('b'),y=song().y,lo=e.querySelector('.lo'),hi=e.querySelector('.hi'),l=+lo?.textContent,h=+hi?.textContent,t0=performance.now(),D=G().st.length?5800:3800,EX=G().st.length?3:2.6,via=e.querySelector('.via'),vin=e.querySelector('.vin div'),px=parseFloat(getComputedStyle(via).getPropertyValue('--y')),TC=[...via.querySelectorAll('.tc')].map(q=>[+q.dataset.y+(q.classList.contains('hi')?1:0),q]);const RV=[...e.querySelectorAll('[data-r]')].map(q=>[...q.dataset.r.split(',').map(Number),q]);let last=0,tk=0;
   const r=roll={},step=t=>{if(roll!==r)return;const k=Math.min(1,Math.max(0,(t-t0)/D)),n=k===1?y:Math.min(y,Math.floor(1900+(y-1900)*(1-(1-k)**EX)));
     const v=1900+(y-1900)*(1-(1-k)**EX);via.style.transform=`translate3d(${-(v-1900)*px}px,0,0)`;vin.style.transform=`rotate(${(v-1900)*24}deg)`;
-    if(n!==last){last=n;b.textContent=n;for(const q of TC)if(q[0]<=n)q[1].classList.add('ya');for(const[a,z,q]of RV)q.classList.toggle('on',n>=a&&n<=z);lo?.classList.toggle('on',n>=l);hi?.classList.toggle('on',n>h);if(t-tk>70){tk=t;beep(300+k*500,.03)}}
+    if(n!==last){last=n;b.textContent=n;for(const q of TC)if(q[0]<=n)q[1].classList.add('ya');for(const[a,z,q]of RV)q.classList.toggle('on',n>=a&&n<=z);lo?.classList.toggle('on',n>=l);hi?.classList.toggle('on',n>h);if(t-tk>70){tk=t;beep(330+k*550,.1,'triangle',.88);beep(990+k*1650,.05,'sine',.3)}}
     if(k<1)r.f=requestAnimationFrame(step);else{e.classList.add('lle');r.t=setTimeout(endRoll,RV.length?2000:1100)}};
   r.f=requestAnimationFrame(step);p.addEventListener('click',ev=>{if(roll===r){ev.stopPropagation();endRoll()}},{capture:true})}
 function popup(first){const cnt=first&&rolling;const g=G(),a=cur(),r=outcome(),s=song(),Q=quiz(),ask=Q.find(q=>q[5]===null),wait=!!ask,stolen=r.win!==null&&r.win!==g.turn;
@@ -942,7 +945,7 @@ const act={
  unlock(){const g=G();g.st.forEach(s=>g.teams[s.t].f++);g.st=[];g.pick=null;g.pass=[];g.phase='place'},
  pick(k){k=+k;const g=G(),u=g.st.findIndex(s=>s.t===k);viewT=null;if(u>=0){g.teams[k].f++;g.st.splice(u,1);g.pick=null}else g.pick=g.pick===k?null:k},
  reveal(){snap();act.show()},
- show(){const g=G();g.pick=null;g.m2={};g.peek=false;g.phase='reveal';viewT=null;popped=null;rolling=!calm();if(!rolling)verdict()},
+ show(){const g=G();g.pick=null;g.m2={};g.peek=false;g.phase='reveal';viewT=null;popped=null;rolling=true},
  say(v){const[o,k,y]=v.split('-'),m=G()[o];if(k==='y'){m.y=y==='1';m.q2=1}else{for(const x of ASK('p',song()))m[x]=y==='1';m.q1=1;m.y=false;m.q2=0}}, redo(){const g=G();g.m={};g.m2={}},
  next(){if(unsaid())return;snap();apply()},
  view(k){viewT=+k===G().turn?null:+k},
