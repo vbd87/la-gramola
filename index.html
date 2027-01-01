@@ -384,9 +384,9 @@ dialog:not(.alert):not(.icons){padding:14px 18px;max-width:min(860px,calc(100% -
 {
 const app=document.getElementById('app'),dlg=document.getElementById('dlg'),KEY='gramola1';
 const CATS=[['esp','Pop español'],['indie','Indie español'],['clasicos','Clásicos españoles'],['rock','Rock internacional'],['pop','Pop internacional'],['disco','Disco y baile'],['latino','Latino'],['actual','Éxitos recientes'],['navidad','Navidad'],['disney','Disney'],['dibujos','Dibujos y animación'],['cine','Películas'],['series','Series'],['score','Sin letra'],['infantil','Niños y adolescentes'],['rocke','Rock español'],['metal','Rock clásico y metal']];
-const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],/* 'list': listas de Spotify, solo fuera de Claude */isL=()=>S.cfg.kind==='list',LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102,V5=2499,V6=8305,V7=8389;
+const OLD=9,KIND=Object.fromEntries(CATS.map((c,i)=>[c[0],i<OLD||['infantil','rocke','metal'].includes(c[0])?'songs':'bso'])),KINDS=['songs','bso'],/* 'list': listas de Spotify, solo fuera de Claude */isL=()=>S.cfg.kind==='list',LANGS=[['all','Todos'],['es','Español'],['otros','Otros idiomas']],V1=1198,V2=1248,V3=1972,V4=2102,V5=2499,V6=8305,V7=8389,V8=8456;
 /* x:1, x:2 y z:1 son canciones retiradas: siguen dentro solo para las partidas guardadas antes de retirarlas. k:1 es una canción de otra categoría que también conocen los menores de 15 */
-const gone=(s,n=SONGS.length)=>s.q&&n>V7?true:s.w&&n>V7?false:s.z&&n>V5?true:s.v&&n>V6||s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
+const gone=(s,n=SONGS.length)=>s.o&&n>V8?true:s.q&&n>V7?true:s.w&&n>V7?false:s.z&&n>V5?true:s.v&&n>V6||s.u&&n>V4?false:s.x===1?n>V1:s.x===2?n>V2:false;
 /* r:1 pasa una canción a Rock español, pero no en las partidas guardadas antes de que existiera la categoría (hasta la canción 1972) */
 const catOf=(s,n=SONGS.length)=>s.r&&n>V3?'rocke':s.c;
 /* e:[...] son las otras categorías en las que también sale, sin contar en las partidas guardadas antes (hasta la canción 2102) */
@@ -406,7 +406,9 @@ const LV={n:'Fácil',p:'Pro',e:'Experto'},LVT={n:2,p:5,e:3},MAX=5;
 const DEC={3:'#6f5b4a',4:'#6f5b4a',5:'#8f4d28',6:'#c04a16',7:'#8d6500',8:'#b0276b',9:'#6d42b8',0:'#3b5bc0',1:'#1b78a8',2:'#4a7a1e'};
 const byId=Object.fromEntries(SONGS.map(s=>[s.id,s]));
 /* ---------- listas de Spotify ---------- */
-const SERV='https://gramola-contador.vbd87.workers.dev',LIS=window.LISTAS||[],ANI=window.ANIOS||{},BIM=window.BSOIMG||{},ENT=window.ENTERAS||{},VIVA=window.VIVAS||[];
+const SERV='https://gramola-contador.vbd87.workers.dev',LIS=window.LISTAS||[],ANI=window.ANIOS||{},BIM=window.BSOIMG||{},ENT=window.ENTERAS||{},VIVA=window.VIVAS||[],FUE=new Set((window.FUERA||'').match(/.{8}/g)),QUE=window.QUEDAN||{};
+/* canciones de una lista que se pueden usar: en las del menú, sin las que casi nadie conoce; en las que pega la gente, todas */
+const sale=k=>{const L=S.lx?.[k]?.s||[];return ENT[k.slice(1)]?L.filter(s=>{const i=s.id||s,m=byId[i];return m&&m.c!=='lista'?!m.o:!FUE.has(i.slice(0,8))}):L};
 /* clave de una canción: título sin coletillas y primer artista. La misma cuenta que usa listas.js */
 const nz=t=>t.toLowerCase().replace(/&/g,' and ').replace(/ß/g,'ss').replace(/ø/g,'o').normalize('NFD').replace(/[^\x00-\x7f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),
  COLA=/\s*[([](feat|with|con|from|remaster|ft|dueto|live|en directo|en vivo|radio|single|original|\d{4}|album|version|versión|bonus|main|mono|stereo|acoustic|edit|extended)[^)\]]*[)\]]/gi,
@@ -417,7 +419,7 @@ let nuestras=null;const propia=(t,a)=>{if(!nuestras){nuestras={};for(const s of 
 const alta=L=>{for(const l of Object.values(L||{}))for(const s of l.s)if(s&&s.id&&!byId[s.id])byId[s.id]={...s,c:'lista',l:'',f:'https://open.spotify.com/track/'+s.id}};
 /* bandas sonoras elegidas junto a listas de Spotify; si una canción está en las dos, vale la de la banda sonora */
 const conB=()=>isL()&&S.cfg.cats.some(c=>KIND[c]==='bso');
-const deLista=()=>{const L=[...new Set((S.cfg.lists||[]).flatMap(k=>S.lx?.[k]?.s||[]).map(s=>s.id||s))].map(i=>byId[i]).filter(Boolean);if(!conB())return L;
+const deLista=()=>{const L=[...new Set((S.cfg.lists||[]).flatMap(sale).map(s=>s.id||s))].map(i=>byId[i]).filter(Boolean);if(!conB())return L;
   const C=S.cfg.cats.filter(c=>KIND[c]==='bso'),B=SONGS.filter(s=>!gone(s)&&C.some(c=>inCat(s,c))),I=new Set(B.map(s=>s.id)),P=new Set(B.map(s=>s.p)),T=new Map(B.map(s=>[nz(s.t),s.y]));
   return[...L.filter(s=>!I.has(s.id)&&!P.has(s.p)&&!(Math.abs(T.get(nz(s.t))-s.y)<3)),...B]};
 /* solo bandas sonoras: 'bso' (se puede pasar con un enlace); con alguna lista de Spotify: 'list' */
@@ -470,7 +472,7 @@ function pega(t){t=String(t).trim();const k=enlace(t);if(k){busca='';const q=doc
   aviso=/spotify\.link|spoti\.fi/.test(t)?'Ese enlace es el corto. En Spotify: Compartir, Copiar enlace, y pegad el que empieza por open.spotify.com.':/open\.spotify\.com|spotify:/.test(t)?'Ese enlace no es de una lista ni de un disco.':'Copiad en Spotify el enlace de una lista y pegadlo aquí.';pinta()}
 const mil=n=>n>999?Math.floor(n/1000)+'.'+String(n%1000).padStart(3,'0'):n;
 const tarjeta=(k,n,im,sub,on,del)=>`<div class="ls ${cargando[k]?'busy':''}"><button data-a="${k.length>12?'lista':'bsol'}:${k}" aria-pressed="${!!on}" ${cargando[k]?'aria-busy="true"':''}><span class="im" data-n="${esc(n)}">${im.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><b>${esc(n)}</b>${sub?`<small>${sub}</small>`:''}</button><button class="mira" data-a="mira:${k}" aria-label="Ver las canciones de ${esc(n)}">${cargando[k]?'Cargando…':'Ver canciones'}</button>${del?`<button class="rm" data-a="olvida:${k}" aria-label="Quitar ${esc(n)} de vuestras listas">✕</button>`:''}</div>`;
-function estantes(){const c=S.cfg,sel=c.lists||[],w=nz(busca),va=t=>!w||w.split(' ').every(x=>nz(t).includes(x)),G=[],num=k=>{const n=S.lx?.[k]?.s.length||ENT[k.slice(1)];return n?mil(n)+' canciones':''};
+function estantes(){const c=S.cfg,sel=c.lists||[],w=nz(busca),va=t=>!w||w.split(' ').every(x=>nz(t).includes(x)),G=[],num=k=>{const n=(S.lx?.[k]?sale(k).length:0)||QUE[k.slice(1)]||ENT[k.slice(1)];return n?mil(n)+' canciones':''};
   const add=(g,L)=>{if(L.length)G.push([g,L])},L1=(k,n,img,d)=>tarjeta(k,n,img?img.split(' '):[],num(k),c.kind==='list'&&sel.includes(k),d);
   if(WEB)add('Vuestras listas',(S.mine||[]).filter(m=>va(m.n)).map(m=>L1(m.k,m.n,m.img,1)));
   const bs=ofKind('bso').filter(x=>va(x[1]+' bandas sonoras peliculas series')).map(([k,n])=>tarjeta(k,n,WEB?BIM[k]||[]:[],plural(inPlayB(k),'canción','canciones'),c.kind!=='songs'&&c.cats.includes(k)));
@@ -1056,7 +1058,7 @@ const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 /* listado sin años, por artista, para no dar pistas. k: una lista ('p…' o 'a…') o una categoría; sin k, lo elegido */
 function glossary(k){const lista=k&&k.length>12,una=k&&!lista,gen=S.cfg.kind==='songs'&&!k,todas=()=>SONGS.filter(s=>!gone(s)&&KIND[s.c]==='songs'),b=una?KIND[k]==='bso':!lista&&S.cfg.kind==='bso',mz=!k&&conB(),cat=x=>x?.[1]||'';
   const deK=q=>q==='*'?todas():q==='='?pool():SONGS.filter(s=>!gone(s)&&inCat(s,q)),ord=L=>[...L].sort((a,b)=>a.a.localeCompare(b.a,'es',{sensitivity:'base'})||a.t.localeCompare(b.t,'es'));
-  let L=ord(lista?S.lx[k].s.map(s=>byId[s.id||s]).filter(Boolean):una?deK(k):gen&&!picked().length?todas():pool());
+  let L=ord(lista?sale(k).map(s=>byId[s.id||s]).filter(Boolean):una?deK(k):gen&&!picked().length?todas():pool());
   const T=lista?nomb(k):una?cat(CATS.find(x=>x[0]===k)):'Canciones de la partida',puesta=lista?S.cfg.kind!=='songs'&&S.cfg.lists?.includes(k):una&&S.cfg.cats.includes(k);
   dlg.innerHTML=`<h2>${esc(T)}</h2><p id="gc"></p>${gen?`<label class="gsel">Ver <select id="gs">${picked().length?'<option value="=">Las elegidas</option>':''}<option value="*">Todas</option>${ofKind('songs').map(([q,n])=>`<option value="${q}">${esc(n)}</option>`).join('')}</select></label>`:''}<input id="gq" type="search" placeholder="Buscar título o ${mz?'artista':WHO(b)}" aria-label="Buscar en el listado" style="margin-top:14px"><p class="note" id="gn" role="status"></p><ul class="glos sin" id="gl"></ul><label class="vera"><input type="checkbox" id="gy"> Enseñar los años (da ventaja)</label><div class="row">${k?`<button data-d="usar" data-k="${esc(k)}" class="big">${puesta?'Quitar de la partida':'Jugar con esta lista'}</button><button data-d="close" class="line">Cerrar</button>`:'<button data-d="close" class="big">Cerrar</button>'}</div>`;
   const $=q=>dlg.querySelector(q),q=$('#gq'),show=()=>{const y=$('#gy').checked,w=flat(q.value.trim()),r=L.filter(s=>!w||flat(s.t+' '+s.a+(y?' '+s.y:'')).includes(w));
